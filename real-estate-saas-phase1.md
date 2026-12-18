@@ -66,4 +66,17 @@ Still open before deploy: product name, base domain, admin host, and marketing h
 
 Local stand-ins until then: marketing on `localhost:3000`, admin on `admin.localhost:3000`, tenants on `{slug}.localhost:3000`, API on `127.0.0.1:8000`.
 
-Database creation was stopped on Abdul's instruction. Do not create the database until he asks.
+## Local database
+
+Created 19 December 2026 on Laragon MySQL. No application tables yet.
+
+- Host: `127.0.0.1`
+- Port: `3306`
+- User: `root`
+- Password: empty (Laragon default)
+- App database: `real_estate_saas`
+- Test database: `real_estate_saas_test`
+- Charset: `utf8mb4`
+- Collation: `utf8mb4_unicode_ci`
+- MySQL: 8.4.3
+- PHP: 8.3.33 at `C:\laragon\bin\php\php-8.3.33-Win32-vs16-x64\php.exe`
