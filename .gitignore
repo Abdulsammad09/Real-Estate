@@ -1,1 +1,8 @@
 _roadmap_pages/
+backend/.env
+backend/vendor/
+backend/node_modules/
+backend/database/database.sqlite
+frontend/node_modules/
+frontend/.next/
+frontend/.env*.local

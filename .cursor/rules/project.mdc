@@ -1,0 +1,25 @@
+---
+description: Real Estate SaaS project rules
+alwaysApply: true
+---
+
+# Project rules
+
+- Product: multi-tenant Real Estate SaaS. Each agency (tenant) gets its own website and panel.
+- Backend: Laravel API in `backend/`. Frontend: Next.js App Router in `frontend/`.
+- Admin panel UI: shadcn/ui.
+- Multi-tenancy: single MySQL DB, every tenant-owned table has `tenant_id`.
+  Always use the BelongsToTenant trait on tenant-owned models. Never query tenant data without tenant scope.
+  Users are not globally tenant-scoped. Policies check `tenant_id`.
+- Roles: `super_admin`, `agency_owner`, `agent`.
+- API: REST, JSON, versioned under `/api/v1`. Use Form Requests for validation and API Resources for responses.
+- All user-facing error and response messages in English.
+- Money in PKR, stored as unsigned BIGINT (no decimals).
+- Area stored as value + unit (`marla`, `kanal`, `sqft`, `sqyd`) plus `area_sqft` normalized. `marla_sqft` comes from config, default 225.
+- Database: normalized tables. Shared values get their own table and are referenced by foreign key.
+- Prefer popular, maintained packages over writing the same piece from scratch.
+- Shared logic goes in reusable modules, services, and components.
+- Write feature tests for every new endpoint. Feature tests run on MySQL (`real_estate_saas_test`).
+- Where the Phase 1 Final Build Brief conflicts with the original roadmap prompts, the brief wins.
+- After each completed chunk, commit and push to `main` on `https://github.com/Abdulsammad09/Real-Estate.git`.
+- Do not change unrelated files.
