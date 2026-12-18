@@ -13,7 +13,7 @@ const sans = Outfit({
 
 export default function Home() {
   return (
-    <div className={`${display.variable} ${sans.variable}`}>
+    <div className={`${display.variable} ${sans.variable} scroll-smooth`}>
       <LandingPage />
     </div>
   );
