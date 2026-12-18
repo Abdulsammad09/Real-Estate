@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/button";
 const ownerLinks = [
   { href: "/panel", label: "Dashboard" },
   { href: "/panel/properties", label: "Properties" },
+  { href: "/panel/leads", label: "Leads" },
   { href: "/panel/settings", label: "Settings" },
 ];
 
 const agentLinks = [
   { href: "/panel", label: "Dashboard" },
   { href: "/panel/properties", label: "Properties" },
+  { href: "/panel/leads", label: "Leads" },
 ];
 
 type MePayload = {

@@ -107,4 +107,5 @@ Created 19 December 2026 on Laragon MySQL. No application tables yet.
 - Laravel frontend scaffold (Blade, Vite, welcome page) is removed. Laravel stays API-only.
 - Agency onboarding and website settings are in place.
 - Property image uploads are in place: GD WebP, plan image limits, and panel reorder, cover, and delete.
+- Leads and inquiries are in place: public inquiry, click tracking, and the panel inbox.
 - Local super admin: `admin@example.com` / `password` on `/admin/login`.

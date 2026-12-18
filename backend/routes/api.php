@@ -6,9 +6,11 @@ use App\Http\Controllers\Api\V1\MetaController;
 use App\Http\Controllers\Api\V1\Panel\AreaRequestController;
 use App\Http\Controllers\Api\V1\Admin\PlanController;
 use App\Http\Controllers\Api\V1\Admin\PropertyController as AdminPropertyController;
+use App\Http\Controllers\Api\V1\Panel\LeadController as PanelLeadController;
 use App\Http\Controllers\Api\V1\Panel\PropertyController;
 use App\Http\Controllers\Api\V1\Panel\PropertyImageController;
 use App\Http\Controllers\Api\V1\Panel\SettingsController;
+use App\Http\Controllers\Api\V1\Site\LeadController as SiteLeadController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\TenantController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -50,6 +52,11 @@ Route::prefix('v1')->group(function () {
     Route::get('/meta/cities', [MetaController::class, 'cities']);
     Route::get('/meta/cities/{city}/areas', [MetaController::class, 'areas']);
 
+    Route::middleware('tenant')->group(function () {
+        Route::post('/site/leads', [SiteLeadController::class, 'store']);
+        Route::post('/site/track-click', [SiteLeadController::class, 'trackClick']);
+    });
+
     Route::middleware(['auth:sanctum', 'tenant:panel', 'tenant.member', 'role:agency_owner,agent', 'tenant.writable'])->group(function () {
         Route::get('/panel/plan-usage', PlanUsageController::class);
         Route::post('/panel/area-requests', [AreaRequestController::class, 'store']);
@@ -67,6 +74,13 @@ Route::prefix('v1')->group(function () {
         Route::put('/panel/properties/{property}/images/reorder', [PropertyImageController::class, 'reorder']);
         Route::patch('/panel/properties/{property}/images/{image}/cover', [PropertyImageController::class, 'cover']);
         Route::delete('/panel/properties/{property}/images/{image}', [PropertyImageController::class, 'destroy']);
+        Route::get('/panel/leads', [PanelLeadController::class, 'index']);
+        Route::get('/panel/leads/track-counts', [PanelLeadController::class, 'trackCounts']);
+        Route::get('/panel/leads/export', [PanelLeadController::class, 'export']);
+        Route::get('/panel/leads/{lead}', [PanelLeadController::class, 'show']);
+        Route::patch('/panel/leads/{lead}/status', [PanelLeadController::class, 'updateStatus']);
+        Route::patch('/panel/leads/{lead}/assign', [PanelLeadController::class, 'assign']);
+        Route::post('/panel/leads/{lead}/notes', [PanelLeadController::class, 'storeNote']);
     });
 
     Route::middleware(['auth:sanctum', 'tenant:panel', 'tenant.member', 'role:agency_owner', 'tenant.writable'])->group(function () {
