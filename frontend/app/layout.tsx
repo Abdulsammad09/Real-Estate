@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Real Estate SaaS",
-  description: "Agency websites and admin panel",
+  description: "Agency websites, listing panels, and subscriptions for real estate teams.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

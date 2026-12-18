@@ -103,5 +103,6 @@ Created 19 December 2026 on Laragon MySQL. No application tables yet.
 - Step 6 master data is in place: property types, amenities, cities, areas, area requests, public meta dropdowns, and super admin screens.
 - Step 8 property APIs are in place: normalized property tables, panel CRUD, plan-limit checks, and agent visibility.
 - Agency panel property screens and the super admin properties list are in place.
+- The public marketing landing page is in place.
 - Laravel frontend scaffold (Blade, Vite, welcome page) is removed. Laravel stays API-only.
 - Local super admin: `admin@example.com` / `password` on `/admin/login`.
