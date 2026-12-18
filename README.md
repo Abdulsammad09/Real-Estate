@@ -60,6 +60,14 @@ cd backend
 php artisan test
 ```
 
+Property images are processed on the queue. A developer machine uses `QUEUE_CONNECTION=sync`. Production uses the database queue and a worker:
+
+```bat
+php artisan queue:work
+```
+
+PHP GD with WebP (`imagewebp`) is required. Run `php artisan storage:link` so uploaded files are reachable.
+
 ## Versions installed 19 December 2026
 
 - Laravel 13.11 skeleton, framework 13.48

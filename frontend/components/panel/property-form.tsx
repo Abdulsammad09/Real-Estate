@@ -112,7 +112,7 @@ export function PropertyForm({ propertyId }: { propertyId?: string }) {
       }
     }
 
-    router.push("/panel/properties");
+    router.push(propertyId ? "/panel/properties" : `/panel/properties/${id}`);
     router.refresh();
   }
 
@@ -277,7 +277,9 @@ export function PropertyForm({ propertyId }: { propertyId?: string }) {
               );
             })}
           </div>
-          <p className="text-sm text-muted-foreground">Image upload will be added in the media step.</p>
+          <p className="text-sm text-muted-foreground">
+            {propertyId ? "Manage images below after you save." : "Save the draft first, then add images on the edit screen."}
+          </p>
         </div>
       ) : null}
 

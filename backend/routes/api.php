@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Panel\AreaRequestController;
 use App\Http\Controllers\Api\V1\Admin\PlanController;
 use App\Http\Controllers\Api\V1\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Api\V1\Panel\PropertyController;
+use App\Http\Controllers\Api\V1\Panel\PropertyImageController;
 use App\Http\Controllers\Api\V1\Panel\SettingsController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\TenantController;
@@ -61,6 +62,11 @@ Route::prefix('v1')->group(function () {
         Route::patch('/panel/properties/{property}/status', [PropertyController::class, 'updateStatus']);
         Route::patch('/panel/properties/{property}/featured', [PropertyController::class, 'toggleFeatured']);
         Route::post('/panel/properties/{property}/duplicate', [PropertyController::class, 'duplicate']);
+        Route::get('/panel/properties/{property}/images', [PropertyImageController::class, 'index']);
+        Route::post('/panel/properties/{property}/images', [PropertyImageController::class, 'store']);
+        Route::put('/panel/properties/{property}/images/reorder', [PropertyImageController::class, 'reorder']);
+        Route::patch('/panel/properties/{property}/images/{image}/cover', [PropertyImageController::class, 'cover']);
+        Route::delete('/panel/properties/{property}/images/{image}', [PropertyImageController::class, 'destroy']);
     });
 
     Route::middleware(['auth:sanctum', 'tenant:panel', 'tenant.member', 'role:agency_owner', 'tenant.writable'])->group(function () {

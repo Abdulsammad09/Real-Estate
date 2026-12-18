@@ -15,6 +15,13 @@ export async function panelSend(path: string, method: string, body?: unknown): P
   });
 }
 
+export async function panelUpload(path: string, body: FormData): Promise<Response> {
+  return fetch(`/api/panel/${path}`, {
+    method: "POST",
+    body,
+  });
+}
+
 export async function metaGet<T>(path: string): Promise<T> {
   const response = await fetch(`/api/meta/${path}`);
   const payload = await response.json();

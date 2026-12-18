@@ -106,4 +106,5 @@ Created 19 December 2026 on Laragon MySQL. No application tables yet.
 - The public marketing landing page is in place. Hero, stats, features, photos, pricing, FAQ, and the mobile menu were checked on localhost:3000.
 - Laravel frontend scaffold (Blade, Vite, welcome page) is removed. Laravel stays API-only.
 - Agency onboarding and website settings are in place.
+- Property image uploads are in place: GD WebP, plan image limits, and panel reorder, cover, and delete.
 - Local super admin: `admin@example.com` / `password` on `/admin/login`.
