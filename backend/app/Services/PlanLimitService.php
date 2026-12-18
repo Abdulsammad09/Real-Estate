@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Plan;
+use App\Models\Property;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
@@ -79,8 +80,14 @@ class PlanLimitService
 
     private function listingCount(?Tenant $tenant): int
     {
-        // Properties are added in a later step. The counted statuses will be published, sold, and rented.
-        return 0;
+        if (! $tenant) {
+            return 0;
+        }
+
+        return Property::query()
+            ->where('tenant_id', $tenant->id)
+            ->whereIn('status', Property::COUNTED_STATUSES)
+            ->count();
     }
 
     private function agentCount(?Tenant $tenant): int

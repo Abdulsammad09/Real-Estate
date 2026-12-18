@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\Admin\MasterDataController;
 use App\Http\Controllers\Api\V1\MetaController;
 use App\Http\Controllers\Api\V1\Panel\AreaRequestController;
 use App\Http\Controllers\Api\V1\Admin\PlanController;
+use App\Http\Controllers\Api\V1\Admin\PropertyController as AdminPropertyController;
+use App\Http\Controllers\Api\V1\Panel\PropertyController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\TenantController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -46,9 +48,18 @@ Route::prefix('v1')->group(function () {
     Route::get('/meta/cities', [MetaController::class, 'cities']);
     Route::get('/meta/cities/{city}/areas', [MetaController::class, 'areas']);
 
-    Route::middleware(['auth:sanctum', 'tenant:panel', 'role:agency_owner,agent', 'tenant.writable'])->group(function () {
+    Route::middleware(['auth:sanctum', 'tenant:panel', 'tenant.member', 'role:agency_owner,agent', 'tenant.writable'])->group(function () {
         Route::get('/panel/plan-usage', PlanUsageController::class);
         Route::post('/panel/area-requests', [AreaRequestController::class, 'store']);
+        Route::get('/panel/agents', [PropertyController::class, 'agents']);
+        Route::get('/panel/properties', [PropertyController::class, 'index']);
+        Route::post('/panel/properties', [PropertyController::class, 'store']);
+        Route::get('/panel/properties/{property}', [PropertyController::class, 'show']);
+        Route::put('/panel/properties/{property}', [PropertyController::class, 'update']);
+        Route::delete('/panel/properties/{property}', [PropertyController::class, 'destroy']);
+        Route::patch('/panel/properties/{property}/status', [PropertyController::class, 'updateStatus']);
+        Route::patch('/panel/properties/{property}/featured', [PropertyController::class, 'toggleFeatured']);
+        Route::post('/panel/properties/{property}/duplicate', [PropertyController::class, 'duplicate']);
     });
 
     Route::middleware(['auth:sanctum', 'role:super_admin'])->prefix('admin')->group(function () {
@@ -84,5 +95,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/areas/{area}', [MasterDataController::class, 'updateArea']);
         Route::get('/area-requests', [MasterDataController::class, 'areaRequests']);
         Route::patch('/area-requests/{areaRequest}', [MasterDataController::class, 'reviewAreaRequest']);
+        Route::get('/properties', [AdminPropertyController::class, 'index']);
+        Route::get('/properties/{property}', [AdminPropertyController::class, 'show']);
     });
 });

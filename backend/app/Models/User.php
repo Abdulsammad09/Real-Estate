@@ -51,4 +51,14 @@ class User extends Authenticatable
     {
         return $this->role === self::ROLE_SUPER_ADMIN;
     }
+
+    public function isAgencyOwner(): bool
+    {
+        return $this->role === self::ROLE_AGENCY_OWNER;
+    }
+
+    public function isAgent(): bool
+    {
+        return $this->role === self::ROLE_AGENT;
+    }
 }
