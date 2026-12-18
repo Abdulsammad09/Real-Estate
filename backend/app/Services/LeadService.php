@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\NewLeadMail;
 use App\Models\Lead;
 use App\Models\LeadNote;
 use App\Models\Property;
@@ -12,6 +13,7 @@ use App\Support\PakistaniPhone;
 use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -61,7 +63,10 @@ class LeadService
 
         RateLimiter::hit($this->inquiryKey($request), 600);
 
-        return $lead->fresh($this->relations());
+        $lead = $lead->fresh($this->relations());
+        $this->notifyOwnerOfNewLead($tenant, $lead);
+
+        return $lead;
     }
 
     public function trackClick(Request $request, array $data): TrackEvent
@@ -264,5 +269,21 @@ class LeadService
     private function inquiryKey(Request $request): string
     {
         return 'site-leads:'.$request->ip();
+    }
+
+    private function notifyOwnerOfNewLead(Tenant $tenant, Lead $lead): void
+    {
+        $owner = User::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('role', User::ROLE_AGENCY_OWNER)
+            ->where('status', User::STATUS_ACTIVE)
+            ->orderBy('id')
+            ->first();
+
+        if (! $owner?->email) {
+            return;
+        }
+
+        Mail::to($owner->email)->send(new NewLeadMail($lead, $tenant, $owner));
     }
 }

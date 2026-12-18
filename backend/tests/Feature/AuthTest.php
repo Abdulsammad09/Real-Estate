@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\PasswordResetMail;
 use App\Models\Tenant;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
@@ -144,7 +144,7 @@ class AuthTest extends TestCase
 
     public function test_forgot_password_sends_a_reset_notification(): void
     {
-        Notification::fake();
+        Mail::fake();
 
         $user = User::factory()->superAdmin()->create([
             'email' => 'admin@example.com',
@@ -154,6 +154,8 @@ class AuthTest extends TestCase
             'email' => 'admin@example.com',
         ])->assertOk();
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Mail::assertSent(PasswordResetMail::class, function (PasswordResetMail $mail) use ($user) {
+            return $mail->hasTo($user->email);
+        });
     }
 }
