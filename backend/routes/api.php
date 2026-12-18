@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Admin\PlanController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\TenantController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\Panel\PlanUsageController;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,9 @@ Route::prefix('v1')->group(function () {
             'status' => $tenant->status,
         ]);
     });
+
+    Route::middleware(['auth:sanctum', 'tenant:panel', 'role:agency_owner,agent', 'tenant.writable'])
+        ->get('/panel/plan-usage', PlanUsageController::class);
 
     Route::middleware(['auth:sanctum', 'role:super_admin'])->prefix('admin')->group(function () {
         Route::get('/dashboard', DashboardController::class);

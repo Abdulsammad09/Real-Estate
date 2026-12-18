@@ -15,7 +15,7 @@ class ResolveTenant
         private TenantHostResolver $hosts,
     ) {}
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $mode = 'public'): Response
     {
         $host = $this->hosts->hostFrom($request->header('X-Tenant-Host'), $request->getHost());
         $tenant = $this->hosts->findTenant($host);
@@ -24,11 +24,11 @@ class ResolveTenant
             return response()->json(['message' => 'Website not found'], 404);
         }
 
-        if ($tenant->isUnavailable()) {
+        if ($mode !== 'panel' && $tenant->isUnavailable()) {
             return response()->json(['message' => 'This website is currently unavailable'], 503);
         }
 
-        if (! $tenant->isPubliclyResolvable()) {
+        if ($mode !== 'panel' && ! $tenant->isPubliclyResolvable()) {
             return response()->json(['message' => 'Website not found'], 404);
         }
 
