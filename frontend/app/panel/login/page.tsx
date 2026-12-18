@@ -33,7 +33,7 @@ export default function PanelLoginPage() {
       setError(payload.errors?.email?.[0] ?? payload.message ?? "Login failed.");
       return;
     }
-    router.push("/panel/properties");
+    router.push("/panel");
     router.refresh();
   }
 
