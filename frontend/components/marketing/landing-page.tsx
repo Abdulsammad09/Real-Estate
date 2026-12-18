@@ -117,9 +117,9 @@ export function LandingPage() {
         <section ref={heroRef} className="relative overflow-hidden">
           <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 pb-16 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:pb-24 lg:pt-16">
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+              initial={reduceMotion ? false : { opacity: 0.01, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
               <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8a4b32]">For agencies listing in Pakistan</p>
               <h1 className="mt-5 max-w-xl font-[family-name:var(--font-display)] text-5xl leading-[0.95] tracking-tight md:text-7xl">
@@ -140,9 +140,9 @@ export function LandingPage() {
 
             <motion.div
               className="relative min-h-[460px]"
-              initial={reduceMotion ? false : { opacity: 0, y: 32 }}
+              initial={reduceMotion ? false : { opacity: 0.01, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
                 <motion.div className="absolute inset-[-8%]" style={{ y: imageY }}>
