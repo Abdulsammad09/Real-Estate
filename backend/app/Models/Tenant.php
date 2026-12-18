@@ -37,12 +37,15 @@ class Tenant extends Model
         'email',
         'address',
         'settings',
+        'custom_domain_status',
+        'onboarding_completed_at',
     ];
 
     protected function casts(): array
     {
         return [
             'settings' => 'array',
+            'onboarding_completed_at' => 'datetime',
         ];
     }
 

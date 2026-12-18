@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Panel\AreaRequestController;
 use App\Http\Controllers\Api\V1\Admin\PlanController;
 use App\Http\Controllers\Api\V1\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Api\V1\Panel\PropertyController;
+use App\Http\Controllers\Api\V1\Panel\SettingsController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\TenantController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -60,6 +61,15 @@ Route::prefix('v1')->group(function () {
         Route::patch('/panel/properties/{property}/status', [PropertyController::class, 'updateStatus']);
         Route::patch('/panel/properties/{property}/featured', [PropertyController::class, 'toggleFeatured']);
         Route::post('/panel/properties/{property}/duplicate', [PropertyController::class, 'duplicate']);
+    });
+
+    Route::middleware(['auth:sanctum', 'tenant:panel', 'tenant.member', 'role:agency_owner', 'tenant.writable'])->group(function () {
+        Route::get('/panel/settings', [SettingsController::class, 'show']);
+        Route::post('/panel/settings', [SettingsController::class, 'update']);
+        Route::put('/panel/settings/subdomain', [SettingsController::class, 'updateSubdomain']);
+        Route::post('/panel/settings/custom-domain', [SettingsController::class, 'requestDomain']);
+        Route::post('/panel/settings/custom-domain/verify', [SettingsController::class, 'verifyDomain']);
+        Route::post('/panel/settings/onboarding/complete', [SettingsController::class, 'completeOnboarding']);
     });
 
     Route::middleware(['auth:sanctum', 'role:super_admin'])->prefix('admin')->group(function () {
