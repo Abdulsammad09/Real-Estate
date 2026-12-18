@@ -26,6 +26,18 @@ When a popular, well-maintained package fits the job, install it. Do not write t
 
 The Next.js admin panel uses [shadcn/ui](https://ui.shadcn.com/).
 
+### 6. Laravel is API-only
+
+Laravel serves JSON APIs only. It does not render Blade views or any server-side UI. Every screen, including the super admin panel, the agency panel, the marketing site, and each agency website, is built in Next.js. The admin panel uses shadcn/ui.
+
+### 7. One Laravel project, one API domain
+
+One Laravel project serves every API: public website APIs, agency panel APIs, and super admin APIs. Those APIs share one Laravel domain. There is no second Laravel project and no separate API domain for admin versus the public frontend. Next.js remains the only UI.
+
+### 8. Tailwind CSS, not Bootstrap
+
+All styling uses Tailwind CSS. Bootstrap is not used anywhere: not in the Next.js frontend, not in the Laravel backend, and not in any other part of the project.
+
 ## Repo
 
 - Remote: `https://github.com/Abdulsammad09/Real-Estate.git`
@@ -80,3 +92,10 @@ Created 19 December 2026 on Laragon MySQL. No application tables yet.
 - Collation: `utf8mb4_unicode_ci`
 - MySQL: 8.4.3
 - PHP: 8.3.33 at `C:\laragon\bin\php\php-8.3.33-Win32-vs16-x64\php.exe`
+
+## Build progress
+
+- Step 1 scaffold is in place.
+- Step 2 multi-tenancy core is in place.
+- Step 3 auth, roles, and login APIs are in place.
+- Laravel frontend scaffold (Blade, Vite, welcome page) is removed. Laravel stays API-only.

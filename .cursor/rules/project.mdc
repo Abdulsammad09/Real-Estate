@@ -6,8 +6,11 @@ alwaysApply: true
 # Project rules
 
 - Product: multi-tenant Real Estate SaaS. Each agency (tenant) gets its own website and panel.
-- Backend: Laravel API in `backend/`. Frontend: Next.js App Router in `frontend/`.
+- Backend: Laravel in `backend/` is API-only. It returns JSON. Do not add Blade views or a Laravel frontend.
+- One Laravel project and one API domain serve public, agency-panel, and super-admin APIs. Do not split admin and frontend into separate API projects or domains.
+- Frontend: Next.js App Router in `frontend/`. All UI lives there, including the admin panel.
 - Admin panel UI: shadcn/ui.
+- Styling: Tailwind CSS only. Do not install or use Bootstrap anywhere.
 - Multi-tenancy: single MySQL DB, every tenant-owned table has `tenant_id`.
   Always use the BelongsToTenant trait on tenant-owned models. Never query tenant data without tenant scope.
   Users are not globally tenant-scoped. Policies check `tenant_id`.

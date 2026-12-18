@@ -4,10 +4,10 @@ Multi-tenant SaaS. Each agency gets a website and a panel.
 
 | Folder | App |
 | --- | --- |
-| `backend/` | Laravel 13 API |
-| `frontend/` | Next.js 16 (App Router, TypeScript, Tailwind) |
+| `backend/` | Laravel 13 JSON API only. No Blade UI. |
+| `frontend/` | Next.js 16 (App Router, TypeScript, Tailwind). All UI, including admin. |
 
-Admin panel UI uses shadcn/ui.
+One Laravel project serves public, panel, and admin APIs from one API domain. Admin panel UI uses shadcn/ui. Styling uses Tailwind CSS. Bootstrap is not used.
 
 ## Local requirements
 
