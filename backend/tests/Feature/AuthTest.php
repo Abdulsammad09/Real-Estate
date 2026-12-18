@@ -94,7 +94,7 @@ class AuthTest extends TestCase
         ]);
 
         $this->actingAs($agent, 'sanctum')
-            ->getJson('/api/v1/admin/ping')
+            ->getJson('/api/v1/admin/dashboard')
             ->assertForbidden();
     }
 

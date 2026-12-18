@@ -51,6 +51,24 @@ class Tenant extends Model
         return $this->hasMany(User::class);
     }
 
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function currentSubscription(): ?Subscription
+    {
+        return $this->subscriptions()
+            ->where('status', Subscription::STATUS_ACTIVE)
+            ->latest('ends_at')
+            ->first();
+    }
+
     public function isPubliclyResolvable(): bool
     {
         return in_array($this->status, [self::STATUS_PENDING, self::STATUS_ACTIVE], true);

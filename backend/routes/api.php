@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\DashboardController;
+use App\Http\Controllers\Api\V1\Admin\PlanController;
+use App\Http\Controllers\Api\V1\Admin\SubscriptionController;
+use App\Http\Controllers\Api\V1\Admin\TenantController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\Route;
@@ -33,7 +37,23 @@ Route::prefix('v1')->group(function () {
         ]);
     });
 
-    Route::middleware(['auth:sanctum', 'role:super_admin'])->get('/admin/ping', function () {
-        return response()->json(['message' => 'ok']);
+    Route::middleware(['auth:sanctum', 'role:super_admin'])->prefix('admin')->group(function () {
+        Route::get('/dashboard', DashboardController::class);
+        Route::get('/tenants', [TenantController::class, 'index']);
+        Route::post('/tenants', [TenantController::class, 'store']);
+        Route::get('/tenants/{tenant}', [TenantController::class, 'show']);
+        Route::put('/tenants/{tenant}', [TenantController::class, 'update']);
+        Route::patch('/tenants/{tenant}/status', [TenantController::class, 'updateStatus']);
+        Route::delete('/tenants/{tenant}', [TenantController::class, 'destroy']);
+
+        Route::get('/plans', [PlanController::class, 'index']);
+        Route::post('/plans', [PlanController::class, 'store']);
+        Route::get('/plans/{plan}', [PlanController::class, 'show']);
+        Route::put('/plans/{plan}', [PlanController::class, 'update']);
+        Route::delete('/plans/{plan}', [PlanController::class, 'destroy']);
+
+        Route::get('/subscriptions', [SubscriptionController::class, 'index']);
+        Route::post('/subscriptions/activate', [SubscriptionController::class, 'activate']);
+        Route::post('/subscriptions/{subscription}/extend', [SubscriptionController::class, 'extend']);
     });
 });
