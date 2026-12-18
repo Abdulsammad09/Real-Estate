@@ -100,5 +100,6 @@ Created 19 December 2026 on Laragon MySQL. No application tables yet.
 - Step 3 auth, roles, and login APIs are in place.
 - Step 4 super admin APIs and Next.js admin panel are in place.
 - Step 5 plan usage endpoint and write lock for expired agencies are in place. Listing counts stay at zero until properties exist.
+- Step 6 master data is in place: property types, amenities, cities, areas, area requests, public meta dropdowns, and super admin screens.
 - Laravel frontend scaffold (Blade, Vite, welcome page) is removed. Laravel stays API-only.
 - Local super admin: `admin@example.com` / `password` on `/admin/login`.

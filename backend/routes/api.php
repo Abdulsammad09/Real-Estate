@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
+use App\Http\Controllers\Api\V1\Admin\MasterDataController;
+use App\Http\Controllers\Api\V1\MetaController;
+use App\Http\Controllers\Api\V1\Panel\AreaRequestController;
 use App\Http\Controllers\Api\V1\Admin\PlanController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\TenantController;
@@ -38,8 +41,15 @@ Route::prefix('v1')->group(function () {
         ]);
     });
 
-    Route::middleware(['auth:sanctum', 'tenant:panel', 'role:agency_owner,agent', 'tenant.writable'])
-        ->get('/panel/plan-usage', PlanUsageController::class);
+    Route::get('/meta/property-types', [MetaController::class, 'propertyTypes']);
+    Route::get('/meta/amenities', [MetaController::class, 'amenities']);
+    Route::get('/meta/cities', [MetaController::class, 'cities']);
+    Route::get('/meta/cities/{city}/areas', [MetaController::class, 'areas']);
+
+    Route::middleware(['auth:sanctum', 'tenant:panel', 'role:agency_owner,agent', 'tenant.writable'])->group(function () {
+        Route::get('/panel/plan-usage', PlanUsageController::class);
+        Route::post('/panel/area-requests', [AreaRequestController::class, 'store']);
+    });
 
     Route::middleware(['auth:sanctum', 'role:super_admin'])->prefix('admin')->group(function () {
         Route::get('/dashboard', DashboardController::class);
@@ -59,5 +69,20 @@ Route::prefix('v1')->group(function () {
         Route::get('/subscriptions', [SubscriptionController::class, 'index']);
         Route::post('/subscriptions/activate', [SubscriptionController::class, 'activate']);
         Route::post('/subscriptions/{subscription}/extend', [SubscriptionController::class, 'extend']);
+
+        Route::get('/property-types', [MasterDataController::class, 'propertyTypes']);
+        Route::post('/property-types', [MasterDataController::class, 'storePropertyType']);
+        Route::put('/property-types/{propertyType}', [MasterDataController::class, 'updatePropertyType']);
+        Route::get('/amenities', [MasterDataController::class, 'amenities']);
+        Route::post('/amenities', [MasterDataController::class, 'storeAmenity']);
+        Route::put('/amenities/{amenity}', [MasterDataController::class, 'updateAmenity']);
+        Route::get('/cities', [MasterDataController::class, 'cities']);
+        Route::post('/cities', [MasterDataController::class, 'storeCity']);
+        Route::put('/cities/{city}', [MasterDataController::class, 'updateCity']);
+        Route::get('/areas', [MasterDataController::class, 'areas']);
+        Route::post('/areas', [MasterDataController::class, 'storeArea']);
+        Route::put('/areas/{area}', [MasterDataController::class, 'updateArea']);
+        Route::get('/area-requests', [MasterDataController::class, 'areaRequests']);
+        Route::patch('/area-requests/{areaRequest}', [MasterDataController::class, 'reviewAreaRequest']);
     });
 });
