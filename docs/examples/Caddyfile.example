@@ -1,0 +1,58 @@
+# One public proxy for production. Do not also bind Nginx to ports 80 or 443.
+# Copy to the VPS, replace placeholders, then reload Caddy.
+# Wildcard certificates need a DNS challenge. Install the Caddy DNS plugin for
+# the chosen registrar and set the provider token only on the server.
+#
+# Custom-domain HTTPS stays off until Laravel has an ask endpoint that returns
+# 200 only for a verified custom domain. Local Windows cannot prove this file.
+
+{
+	email {$CADDY_ACME_EMAIL}
+
+	# Enable after the Laravel ask endpoint exists.
+	# on_demand_tls {
+	# 	ask http://127.0.0.1:8000/api/v1/YOUR_TLS_ASK_PATH
+	# }
+}
+
+(tls_wildcard) {
+	tls {
+		dns YOUR_DNS_PROVIDER {env.CADDY_DNS_API_TOKEN}
+	}
+}
+
+# API host -> Laravel PHP-FPM. Adjust the socket to the installed PHP version.
+{$SAAS_API_HOST} {
+	import tls_wildcard
+	root * {$APP_ROOT}/backend/public
+	encode gzip
+	php_fastcgi unix//run/php/php8.3-fpm.sock
+	file_server
+}
+
+# Marketing apex, admin, and tenant subdomains -> Next.js
+{$SAAS_MARKETING_HOST}, {$SAAS_ADMIN_HOST}, *.{$SAAS_BASE_DOMAIN} {
+	import tls_wildcard
+
+	@www host www.{$SAAS_BASE_DOMAIN}
+	redir @www https://{$SAAS_MARKETING_HOST}{uri} 301
+
+	reverse_proxy 127.0.0.1:3000
+}
+
+# Custom domains: enable only after the ask endpoint is live.
+# https:// {
+# 	tls {
+# 		on_demand
+# 	}
+# 	reverse_proxy 127.0.0.1:3000
+# }
+
+# Server environment expected by this example (placeholders, not secrets):
+# CADDY_ACME_EMAIL=tls@example.com
+# CADDY_DNS_API_TOKEN=
+# SAAS_BASE_DOMAIN=example.com
+# SAAS_MARKETING_HOST=example.com
+# SAAS_ADMIN_HOST=admin.example.com
+# SAAS_API_HOST=api.example.com
+# APP_ROOT=/var/www/real-estate
