@@ -8,7 +8,7 @@ class UpdateSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->isActive() === true && $this->user()?->isAgencyOwner() === true;
     }
 
     public function rules(): array

@@ -27,6 +27,7 @@ export function PropertyForm({ propertyId }: { propertyId?: string }) {
   const [areas, setAreas] = useState<Option[]>([]);
   const [amenities, setAmenities] = useState<Option[]>([]);
   const [agents, setAgents] = useState<Option[]>([]);
+  const [role, setRole] = useState<string | null>(null);
   const [values, setValues] = useState<Property>({
     purpose: "sale",
     area_unit: "marla",
@@ -38,12 +39,16 @@ export function PropertyForm({ propertyId }: { propertyId?: string }) {
       metaGet<Option[]>("property-types"),
       metaGet<Option[]>("cities"),
       metaGet<Option[]>("amenities"),
-      panelGet<Option[]>("agents"),
-    ]).then(([typeRows, cityRows, amenityRows, agentRows]) => {
+      fetch("/api/auth/me").then((response) => response.json()),
+    ]).then(async ([typeRows, cityRows, amenityRows, mePayload]) => {
       setTypes(typeRows);
       setCities(cityRows);
       setAmenities(amenityRows);
-      setAgents(agentRows);
+      const nextRole = mePayload.data?.role ?? mePayload.role ?? null;
+      setRole(nextRole);
+      if (nextRole === "agency_owner") {
+        setAgents(await panelGet<Option[]>("agents"));
+      }
     });
   }, []);
 
@@ -159,14 +164,16 @@ export function PropertyForm({ propertyId }: { propertyId?: string }) {
               ))}
             </select>
           </Field>
-          <Field label="Agent">
-            <select className="h-9 rounded-lg border border-input bg-transparent px-3 text-sm" value={String(values.agent_id ?? "")} onChange={(event) => setField("agent_id", event.target.value)}>
-              <option value="">Assign later</option>
-              {agents.map((agent) => (
-                <option key={agent.id} value={agent.id}>{agent.name}</option>
-              ))}
-            </select>
-          </Field>
+          {role === "agency_owner" ? (
+            <Field label="Agent">
+              <select className="h-9 rounded-lg border border-input bg-transparent px-3 text-sm" value={String(values.agent_id ?? "")} onChange={(event) => setField("agent_id", event.target.value)}>
+                <option value="">Assign later</option>
+                {agents.map((agent) => (
+                  <option key={agent.id} value={agent.id}>{agent.name}</option>
+                ))}
+              </select>
+            </Field>
+          ) : null}
           <div className="md:col-span-2">
             <Field label="Description">
               <Textarea value={String(values.description ?? "")} onChange={(event) => setField("description", event.target.value)} />

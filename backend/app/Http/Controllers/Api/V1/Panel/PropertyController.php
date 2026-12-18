@@ -105,6 +105,8 @@ class PropertyController extends Controller
 
     public function agents(Request $request): JsonResponse
     {
+        $this->authorize('viewAny', User::class);
+
         $agents = User::query()
             ->where('tenant_id', $request->user()->tenant_id)
             ->whereIn('role', [User::ROLE_AGENCY_OWNER, User::ROLE_AGENT])

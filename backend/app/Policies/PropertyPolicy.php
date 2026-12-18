@@ -9,7 +9,7 @@ class PropertyPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isAgencyOwner() || $user->isAgent();
+        return $user->isActive() && ($user->isAgencyOwner() || $user->isAgent());
     }
 
     public function view(User $user, Property $property): bool
@@ -19,7 +19,7 @@ class PropertyPolicy
 
     public function create(User $user): bool
     {
-        return $user->isAgencyOwner() || $user->isAgent();
+        return $user->isActive() && ($user->isAgencyOwner() || $user->isAgent());
     }
 
     public function update(User $user, Property $property): bool
@@ -34,7 +34,7 @@ class PropertyPolicy
 
     private function owns(User $user, Property $property): bool
     {
-        if ((int) $user->tenant_id !== (int) $property->tenant_id) {
+        if (! $user->isActive() || (int) $user->tenant_id !== (int) $property->tenant_id) {
             return false;
         }
 

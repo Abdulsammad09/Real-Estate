@@ -16,7 +16,7 @@ class EnsureTenantMember
         $user = $request->user();
         $tenantId = $this->tenantContext->id();
 
-        if (! $user || $tenantId === null || (int) $user->tenant_id !== (int) $tenantId) {
+        if (! $user || ! $user->isActive() || $tenantId === null || (int) $user->tenant_id !== (int) $tenantId) {
             return response()->json(['message' => 'You are not allowed to do that.'], 403);
         }
 

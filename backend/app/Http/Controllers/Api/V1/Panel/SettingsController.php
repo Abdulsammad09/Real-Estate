@@ -11,12 +11,15 @@ use App\Services\PlanLimitService;
 use App\Support\PakistaniPhone;
 use App\Support\TenantCache;
 use App\Support\TenantContext;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class SettingsController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(
         private TenantContext $tenantContext,
         private PlanLimitService $planLimits,
@@ -24,12 +27,16 @@ class SettingsController extends Controller
 
     public function show(): JsonResponse
     {
-        return response()->json(['data' => $this->payload($this->tenant())]);
+        $tenant = $this->tenant();
+        $this->authorize('view', $tenant);
+
+        return response()->json(['data' => $this->payload($tenant)]);
     }
 
     public function update(UpdateSettingsRequest $request): JsonResponse
     {
         $tenant = $this->tenant();
+        $this->authorize('update', $tenant);
         $data = $request->validated();
         $settings = $tenant->settings ?? [];
         $settings['about_text'] = $data['about_text'] ?? ($settings['about_text'] ?? null);
@@ -60,6 +67,7 @@ class SettingsController extends Controller
     public function updateSubdomain(UpdateSubdomainRequest $request): JsonResponse
     {
         $tenant = $this->tenant();
+        $this->authorize('update', $tenant);
         $data = $request->validated();
 
         $tenant->update([
@@ -74,6 +82,7 @@ class SettingsController extends Controller
     public function requestDomain(RequestCustomDomainRequest $request): JsonResponse
     {
         $tenant = $this->tenant();
+        $this->authorize('update', $tenant);
         if (! $this->planLimits->customDomainAllowed($tenant)) {
             return response()->json(['message' => 'Your plan does not include a custom domain.'], 422);
         }
@@ -98,6 +107,7 @@ class SettingsController extends Controller
     public function verifyDomain(): JsonResponse
     {
         $tenant = $this->tenant();
+        $this->authorize('update', $tenant);
         if (! $tenant->custom_domain) {
             return response()->json(['message' => 'Add a custom domain before verifying DNS.'], 422);
         }
@@ -125,6 +135,7 @@ class SettingsController extends Controller
     public function completeOnboarding(): JsonResponse
     {
         $tenant = $this->tenant();
+        $this->authorize('update', $tenant);
         $tenant->update(['onboarding_completed_at' => now()]);
 
         return response()->json(['data' => $this->payload($tenant->fresh())]);

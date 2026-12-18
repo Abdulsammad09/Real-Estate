@@ -9,7 +9,7 @@ class RequestCustomDomainRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->isActive() === true && $this->user()?->isAgencyOwner() === true;
     }
 
     protected function prepareForValidation(): void
