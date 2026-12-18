@@ -2,19 +2,20 @@
 
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\MasterDataController;
-use App\Http\Controllers\Api\V1\MetaController;
-use App\Http\Controllers\Api\V1\Panel\AreaRequestController;
 use App\Http\Controllers\Api\V1\Admin\PlanController;
 use App\Http\Controllers\Api\V1\Admin\PropertyController as AdminPropertyController;
-use App\Http\Controllers\Api\V1\Panel\LeadController as PanelLeadController;
-use App\Http\Controllers\Api\V1\Panel\PropertyController;
-use App\Http\Controllers\Api\V1\Panel\PropertyImageController;
-use App\Http\Controllers\Api\V1\Panel\SettingsController;
-use App\Http\Controllers\Api\V1\Site\LeadController as SiteLeadController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\TenantController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\MetaController;
+use App\Http\Controllers\Api\V1\Panel\AreaRequestController;
+use App\Http\Controllers\Api\V1\Panel\LeadController as PanelLeadController;
 use App\Http\Controllers\Api\V1\Panel\PlanUsageController;
+use App\Http\Controllers\Api\V1\Panel\PropertyController;
+use App\Http\Controllers\Api\V1\Panel\PropertyImageController;
+use App\Http\Controllers\Api\V1\Panel\SettingsController;
+use App\Http\Controllers\Api\V1\Panel\TeamController;
+use App\Http\Controllers\Api\V1\Site\LeadController as SiteLeadController;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/login', [AuthController::class, 'login']);
         Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
         Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+        Route::middleware('tenant')->post('/accept-invite', [AuthController::class, 'acceptInvite']);
 
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('/logout', [AuthController::class, 'logout']);
@@ -90,6 +92,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/panel/settings/custom-domain', [SettingsController::class, 'requestDomain']);
         Route::post('/panel/settings/custom-domain/verify', [SettingsController::class, 'verifyDomain']);
         Route::post('/panel/settings/onboarding/complete', [SettingsController::class, 'completeOnboarding']);
+        Route::get('/panel/team', [TeamController::class, 'index']);
+        Route::post('/panel/team', [TeamController::class, 'store']);
+        Route::post('/panel/team/{agent}/resend', [TeamController::class, 'resend']);
+        Route::patch('/panel/team/{agent}/status', [TeamController::class, 'updateStatus']);
     });
 
     Route::middleware(['auth:sanctum', 'role:super_admin'])->prefix('admin')->group(function () {

@@ -71,6 +71,14 @@ class PlanLimitService
         return "Your plan allows only {$limit} active listings. Please upgrade your plan.";
     }
 
+    public function agentLimitMessage(?Tenant $tenant = null): string
+    {
+        $limit = $this->plan($tenant)?->max_agents ?? 0;
+        $noun = $limit === 1 ? 'agent' : 'agents';
+
+        return "Your plan allows only {$limit} {$noun}. Please upgrade your plan.";
+    }
+
     private function plan(?Tenant $tenant): ?Plan
     {
         $tenant ??= $this->tenantContext->get();
@@ -99,7 +107,7 @@ class PlanLimitService
         return User::query()
             ->where('tenant_id', $tenant->id)
             ->where('role', User::ROLE_AGENT)
-            ->where('status', User::STATUS_ACTIVE)
+            ->whereIn('status', [User::STATUS_ACTIVE, User::STATUS_INVITED])
             ->count();
     }
 }

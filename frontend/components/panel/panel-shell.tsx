@@ -9,6 +9,7 @@ const ownerLinks = [
   { href: "/panel", label: "Dashboard" },
   { href: "/panel/properties", label: "Properties" },
   { href: "/panel/leads", label: "Leads" },
+  { href: "/panel/team", label: "Team" },
   { href: "/panel/settings", label: "Settings" },
 ];
 

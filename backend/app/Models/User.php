@@ -28,6 +28,8 @@ class User extends Authenticatable
 
     public const STATUS_INACTIVE = 'inactive';
 
+    public const STATUS_INVITED = 'invited';
+
     protected function casts(): array
     {
         return [

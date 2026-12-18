@@ -5,6 +5,7 @@ return [
     'admin_host' => env('SAAS_ADMIN_HOST', 'admin.localhost'),
     'marketing_host' => env('SAAS_MARKETING_HOST', 'localhost'),
     'api_host' => env('SAAS_API_HOST', '127.0.0.1'),
+    'frontend_port' => env('SAAS_FRONTEND_PORT', '3000'),
 
     // Canal marla is 272.25. Default stays 225 until the figure is confirmed.
     'marla_sqft' => (float) env('SAAS_MARLA_SQFT', 225),

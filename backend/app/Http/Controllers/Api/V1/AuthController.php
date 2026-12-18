@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\AcceptInviteRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\AgentInviteService;
 use App\Support\TenantHostResolver;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +30,7 @@ class AuthController extends Controller
 
         $user = User::query()->where('email', $request->string('email'))->first();
 
-        if (! $user || ! Hash::check($request->string('password'), $user->password)) {
+        if (! $user || ! $user->password || ! Hash::check($request->string('password'), $user->password)) {
             RateLimiter::hit($this->throttleKey($request));
 
             throw ValidationException::withMessages([
@@ -92,6 +94,20 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'If that email is registered, a reset link has been sent.',
+        ]);
+    }
+
+    public function acceptInvite(AcceptInviteRequest $request, AgentInviteService $invites): JsonResponse
+    {
+        $user = $invites->accept(
+            $request->validated('email'),
+            $request->validated('token'),
+            $request->validated('password'),
+        );
+
+        return response()->json([
+            'message' => 'Password has been set. You can now log in.',
+            'user' => new UserResource($user),
         ]);
     }
 
