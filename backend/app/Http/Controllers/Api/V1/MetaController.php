@@ -18,7 +18,8 @@ class MetaController extends Controller
             'data' => Cache::remember('meta.property-types', 3600, fn () => PropertyType::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
-                ->get()),
+                ->get()
+                ->toArray()),
         ]);
     }
 
@@ -28,7 +29,8 @@ class MetaController extends Controller
             'data' => Cache::remember('meta.amenities', 3600, fn () => Amenity::query()
                 ->where('is_active', true)
                 ->orderBy('name')
-                ->get()),
+                ->get()
+                ->toArray()),
         ]);
     }
 
@@ -38,7 +40,8 @@ class MetaController extends Controller
             'data' => Cache::remember('meta.cities', 3600, fn () => City::query()
                 ->where('is_active', true)
                 ->orderBy('name')
-                ->get()),
+                ->get()
+                ->toArray()),
         ]);
     }
 
