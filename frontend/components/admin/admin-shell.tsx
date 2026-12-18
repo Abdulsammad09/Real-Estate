@@ -13,6 +13,7 @@ const links = [
   { href: "/admin/amenities", label: "Amenities" },
   { href: "/admin/cities", label: "Cities" },
   { href: "/admin/areas", label: "Areas" },
+  { href: "/admin/properties", label: "Properties" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

@@ -7,5 +7,6 @@ export async function POST() {
 
   const result = NextResponse.json({ message: "Logged out." });
   result.cookies.set(TOKEN_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
+  result.cookies.set("saas_tenant_host", "", { httpOnly: true, path: "/", maxAge: 0 });
   return result;
 }
