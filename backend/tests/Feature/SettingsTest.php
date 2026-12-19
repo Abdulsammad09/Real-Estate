@@ -33,7 +33,46 @@ class SettingsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.phone', '+923001234567')
             ->assertJsonPath('data.whatsapp', '+923001234567')
-            ->assertJsonPath('data.name', 'Alpha Homes');
+            ->assertJsonPath('data.name', 'Alpha Homes')
+            ->assertJsonPath('data.heading_font', 'fraunces')
+            ->assertJsonPath('data.body_font', 'outfit');
+    }
+
+    public function test_owner_can_save_fonts_and_property_types(): void
+    {
+        [$tenant, $owner] = $this->agency();
+        $this->seed(\Database\Seeders\MasterDataSeeder::class);
+        $houseId = \App\Models\PropertyType::query()->where('slug', 'house')->value('id');
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson('/api/v1/panel/settings', [
+                'name' => 'Alpha Homes',
+                'heading_font' => 'playfair-display',
+                'body_font' => 'inter',
+                'enabled_property_type_ids' => [$houseId],
+            ], $this->host($tenant))
+            ->assertOk()
+            ->assertJsonPath('data.heading_font', 'playfair-display')
+            ->assertJsonPath('data.body_font', 'inter')
+            ->assertJsonPath('data.enabled_property_type_ids.0', $houseId);
+
+        $this->getJson('/api/v1/site/settings', $this->host($tenant))
+            ->assertOk()
+            ->assertJsonPath('data.heading_font', 'playfair-display')
+            ->assertJsonPath('data.body_font_family', 'Inter');
+    }
+
+    public function test_unknown_font_is_rejected(): void
+    {
+        [$tenant, $owner] = $this->agency();
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson('/api/v1/panel/settings', [
+                'name' => 'Alpha Homes',
+                'heading_font' => 'comic-sans',
+            ], $this->host($tenant))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['heading_font']);
     }
 
     public function test_reserved_subdomain_is_rejected(): void

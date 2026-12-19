@@ -5,11 +5,14 @@ namespace App\Services;
 use App\Models\Payment;
 use App\Models\Subscription;
 use App\Models\Tenant;
+use App\Services\InvoiceService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class SubscriptionService
 {
+    public function __construct(private InvoiceService $invoices) {}
+
     public function activate(Subscription $subscription, array $payment, int $recordedBy): Subscription
     {
         return DB::transaction(function () use ($subscription, $payment, $recordedBy) {
@@ -45,9 +48,12 @@ class SubscriptionService
 
             if ($pending) {
                 $pending->forceFill($payload)->save();
+                $recorded = $pending;
             } else {
-                Payment::query()->create($payload);
+                $recorded = Payment::query()->create($payload);
             }
+
+            $this->invoices->issueFor($recorded);
 
             $subscription->tenant->forceFill([
                 'status' => Tenant::STATUS_ACTIVE,

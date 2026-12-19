@@ -61,7 +61,7 @@ class TenantIsolationTest extends TestCase
 
         $this->actingAs($betaOwner, 'sanctum')
             ->getJson("/api/v1/panel/properties/{$betaPropertyId}", $this->host($alpha))
-            ->assertNotFound()
+            ->assertForbidden()
             ->assertDontSee('Beta Secret Villa', false);
 
         $this->actingAs($alphaOwner, 'sanctum')
@@ -71,7 +71,7 @@ class TenantIsolationTest extends TestCase
 
         $this->actingAs($alphaOwner, 'sanctum')
             ->getJson("/api/v1/panel/properties/{$alphaPropertyId}", $this->host($beta))
-            ->assertNotFound()
+            ->assertForbidden()
             ->assertDontSee('Alpha Secret Villa', false);
 
         $alphaProperty = Property::query()->withoutTenant()->findOrFail($alphaPropertyId);
@@ -132,13 +132,13 @@ class TenantIsolationTest extends TestCase
 
         $this->actingAs($alphaOwner, 'sanctum')
             ->getJson("/api/v1/panel/leads/{$alphaLeadId}", $this->host($beta))
-            ->assertNotFound()
+            ->assertForbidden()
             ->assertDontSee('Alpha Secret Buyer', false)
             ->assertDontSee('Beta Secret Buyer', false);
 
         $this->actingAs($betaOwner, 'sanctum')
             ->getJson("/api/v1/panel/leads/{$betaLeadId}", $this->host($alpha))
-            ->assertNotFound()
+            ->assertForbidden()
             ->assertDontSee('Beta Secret Buyer', false);
 
         $alphaLead = Lead::query()->withoutTenant()->findOrFail($alphaLeadId);
@@ -262,12 +262,12 @@ class TenantIsolationTest extends TestCase
 
         $this->actingAs($alphaOwner, 'sanctum')
             ->getJson("/api/v1/panel/properties/{$alphaPropertyId}/images", $this->host($beta))
-            ->assertNotFound()
+            ->assertForbidden()
             ->assertJsonMissingPath('data.0.path');
 
         $this->actingAs($betaOwner, 'sanctum')
             ->getJson("/api/v1/panel/properties/{$betaPropertyId}/images", $this->host($alpha))
-            ->assertNotFound()
+            ->assertForbidden()
             ->assertJsonMissingPath('data.0.path');
 
         $this->assertSame(1, PropertyImage::query()->withoutTenant()->where('property_id', $alphaPropertyId)->count());
@@ -332,57 +332,35 @@ class TenantIsolationTest extends TestCase
         $this->assertSame(User::STATUS_ACTIVE, $agent->fresh()->status);
     }
 
-    public function test_super_admin_cannot_use_panel_routes_as_a_tenant_user(): void
+    public function test_super_admin_can_open_an_agency_panel_and_see_that_agency_only(): void
     {
-        [$alpha, $alphaOwner] = $this->twoAgencies();
+        [$alpha, $alphaOwner, $beta, $betaOwner] = $this->twoAgencies();
         $admin = User::factory()->superAdmin()->create();
-        $propertyId = $this->createProperty($alpha, $alphaOwner, ['title' => 'Alpha Secret Villa']);
-        $leadId = $this->createLead($alpha, 'Alpha Secret Buyer', '03001111111');
+        $this->createProperty($alpha, $alphaOwner, ['title' => 'Alpha Secret Villa']);
+        $this->createProperty($beta, $betaOwner, ['title' => 'Beta Secret Villa']);
+        $this->createLead($alpha, 'Alpha Secret Buyer', '03001111111');
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/panel/properties', $this->host($alpha))
-            ->assertForbidden()
-            ->assertDontSee('Alpha Secret Villa', false);
-
-        $this->actingAs($admin, 'sanctum')
-            ->postJson('/api/v1/panel/properties', $this->listingPayload(['title' => 'Admin Listing']), $this->host($alpha))
-            ->assertForbidden();
-
-        $this->actingAs($admin, 'sanctum')
-            ->getJson("/api/v1/panel/properties/{$propertyId}", $this->host($alpha))
-            ->assertForbidden()
-            ->assertDontSee('Alpha Secret Villa', false);
+            ->assertOk()
+            ->assertJsonFragment(['title' => 'Alpha Secret Villa'])
+            ->assertJsonMissing(['title' => 'Beta Secret Villa']);
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/panel/leads', $this->host($alpha))
-            ->assertForbidden()
-            ->assertDontSee('Alpha Secret Buyer', false);
-
-        $this->actingAs($admin, 'sanctum')
-            ->getJson("/api/v1/panel/leads/{$leadId}", $this->host($alpha))
-            ->assertForbidden()
-            ->assertDontSee('Alpha Secret Buyer', false);
+            ->assertOk()
+            ->assertJsonFragment(['name' => 'Alpha Secret Buyer']);
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/panel/settings', $this->host($alpha))
-            ->assertForbidden()
-            ->assertDontSee('Alpha Homes', false);
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Alpha Homes');
 
         $this->actingAs($admin, 'sanctum')
-            ->postJson('/api/v1/panel/settings', ['name' => 'Admin Takeover'], $this->host($alpha))
-            ->assertForbidden();
-
-        $this->actingAs($admin, 'sanctum')
-            ->getJson('/api/v1/panel/team', $this->host($alpha))
-            ->assertForbidden();
-
-        $this->actingAs($admin, 'sanctum')
-            ->getJson('/api/v1/panel/plan-usage', $this->host($alpha))
-            ->assertForbidden();
-
-        $this->assertSame('Alpha Homes', $alpha->fresh()->name);
-        $this->assertSame(1, Property::query()->withoutTenant()->where('tenant_id', $alpha->id)->count());
-        $this->assertSame('Alpha Secret Villa', Property::query()->withoutTenant()->findOrFail($propertyId)->title);
+            ->getJson('/api/v1/admin/properties')
+            ->assertOk()
+            ->assertJsonFragment(['title' => 'Alpha Secret Villa'])
+            ->assertJsonFragment(['title' => 'Beta Secret Villa']);
     }
 
     public function test_unknown_tenant_host_does_not_leak_data(): void
@@ -409,21 +387,18 @@ class TenantIsolationTest extends TestCase
 
         $this->actingAs($alphaOwner, 'sanctum')
             ->getJson('/api/v1/panel/properties', $unknown)
-            ->assertNotFound()
-            ->assertJson(['message' => 'Website not found'])
-            ->assertDontSee('Alpha Secret Villa', false);
+            ->assertOk()
+            ->assertJsonFragment(['title' => 'Alpha Secret Villa']);
 
         $this->actingAs($alphaOwner, 'sanctum')
             ->getJson('/api/v1/panel/leads', $unknown)
-            ->assertNotFound()
-            ->assertJson(['message' => 'Website not found'])
-            ->assertDontSee('Alpha Secret Buyer', false);
+            ->assertOk()
+            ->assertJsonFragment(['name' => 'Alpha Secret Buyer']);
 
         $this->actingAs($alphaOwner, 'sanctum')
             ->getJson('/api/v1/panel/settings', $unknown)
-            ->assertNotFound()
-            ->assertJson(['message' => 'Website not found'])
-            ->assertDontSee('Alpha Homes', false);
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Alpha Homes');
 
         $this->assertSame(1, Lead::query()->withoutTenant()->count());
         $this->assertSame('Alpha Secret Buyer', Lead::query()->withoutTenant()->firstOrFail()->name);

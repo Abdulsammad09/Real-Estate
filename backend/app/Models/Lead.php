@@ -15,9 +15,12 @@ class Lead extends Model
 
     public const SOURCE_CONTACT_PAGE = 'contact_page';
 
+    public const SOURCE_CALCULATOR_WIDGET = 'calculator_widget';
+
     public const SOURCES = [
         self::SOURCE_INQUIRY_FORM,
         self::SOURCE_CONTACT_PAGE,
+        self::SOURCE_CALCULATOR_WIDGET,
     ];
 
     public const STATUS_NEW = 'new';

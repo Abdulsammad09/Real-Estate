@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useSiteLocale } from "@/components/site/site-locale";
+import { siteFetch } from "@/lib/site-fetch";
 
 type Props = {
   propertyId: number;
@@ -8,7 +10,8 @@ type Props = {
   status: string;
 };
 
-export function PropertyInquiry({ propertyId, enabled, status }: Props) {
+export function PropertyInquiry({ propertyId, enabled }: Props) {
+  const { t } = useSiteLocale();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -28,7 +31,7 @@ export function PropertyInquiry({ propertyId, enabled, status }: Props) {
     setError("");
     setSuccess("");
 
-    const response = await fetch("/api/site/leads", {
+    const response = await siteFetch("/api/site/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
@@ -59,19 +62,19 @@ export function PropertyInquiry({ propertyId, enabled, status }: Props) {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">Send an inquiry</h2>
+    <section className="rounded-xl border border-slate-200 bg-white p-5">
+      <h2 className="text-lg font-semibold text-slate-900">{t.inquiry}</h2>
       {enabled ? (
-        <p className="mt-1 text-sm text-slate-600">Share your name and phone. The agency will contact you.</p>
+        <p className="mt-1 text-sm text-slate-600">{t.inquiryCopy}</p>
       ) : (
         <p className="mt-1 text-sm text-slate-600">
-          Inquiry is closed because this listing is {status === "rented" ? "rented" : "sold"}.
+          {t.inquiryClosed}
         </p>
       )}
 
       <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium text-slate-800">
-          Name
+          {t.name}
           <input
             required
             disabled={!enabled || pending}
@@ -81,7 +84,7 @@ export function PropertyInquiry({ propertyId, enabled, status }: Props) {
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-slate-800">
-          Phone
+          {t.phone}
           <input
             required
             disabled={!enabled || pending}
@@ -92,7 +95,7 @@ export function PropertyInquiry({ propertyId, enabled, status }: Props) {
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-slate-800">
-          Email
+          {t.email}
           <input
             type="email"
             disabled={!enabled || pending}
@@ -102,7 +105,7 @@ export function PropertyInquiry({ propertyId, enabled, status }: Props) {
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-slate-800">
-          Message
+          {t.message}
           <textarea
             disabled={!enabled || pending}
             value={message}
@@ -123,7 +126,7 @@ export function PropertyInquiry({ propertyId, enabled, status }: Props) {
           className="rounded-lg px-4 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-slate-400"
           style={{ backgroundColor: enabled ? "var(--site-primary)" : undefined }}
         >
-          {pending ? "Sending..." : "Send inquiry"}
+          {pending ? t.sending : t.sendInquiry}
         </button>
       </form>
     </section>

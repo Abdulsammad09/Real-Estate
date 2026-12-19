@@ -5,19 +5,39 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatArea, formatPkr } from "@/lib/format";
 import { panelSend } from "@/lib/panel-api";
+
+type PropertyImage = {
+  is_cover: boolean;
+  url?: string | null;
+  medium_url?: string | null;
+  thumb_url?: string | null;
+};
 
 type Property = {
   id: number;
   reference_code: string;
   title: string;
+  slug: string;
   purpose: string;
   status: string;
   price: number | null;
-  area_sqft: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  area_value: number | string | null;
+  area_unit: string | null;
   is_featured: boolean;
+  city: { name: string } | null;
+  area: { name: string } | null;
+  images?: PropertyImage[];
 };
+
+function coverOf(property: Property) {
+  const images = property.images ?? [];
+  const cover = images.find((image) => image.is_cover) ?? images[0];
+  return cover?.medium_url || cover?.url || cover?.thumb_url || null;
+}
 
 export default function PanelPropertiesPage() {
   const [rows, setRows] = useState<Property[]>([]);
@@ -55,10 +75,13 @@ export default function PanelPropertiesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Properties</h1>
-        <Link href="/panel/properties/new" className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm text-primary-foreground">
-          Add property
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Listings</h1>
+          <p className="text-sm text-muted-foreground">Add a property, publish it, then mark a sale as sold or a rental as rented.</p>
+        </div>
+        <Link href="/panel/properties/new" className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm text-primary-foreground">
+          Add listing
         </Link>
       </div>
       <div className="flex flex-wrap gap-3">
@@ -74,36 +97,63 @@ export default function PanelPropertiesPage() {
         <Button type="button" variant="outline" onClick={() => load()}>Filter</Button>
       </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Reference</TableHead>
-            <TableHead>Title</TableHead>
-            <TableHead>Purpose</TableHead>
-            <TableHead>Price</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.id}>
-              <TableCell>{row.reference_code}</TableCell>
-              <TableCell>
-                <Link href={`/panel/properties/${row.id}`} className="underline-offset-4 hover:underline">{row.title}</Link>
-              </TableCell>
-              <TableCell>{row.purpose}</TableCell>
-              <TableCell>{row.price ?? "—"}</TableCell>
-              <TableCell><Badge>{row.status}</Badge></TableCell>
-              <TableCell className="flex gap-2">
-                {row.status === "draft" ? <Button size="sm" onClick={() => changeStatus(row.id, "published")}>Publish</Button> : null}
-                {row.status === "published" && row.purpose === "sale" ? <Button size="sm" variant="outline" onClick={() => changeStatus(row.id, "sold")}>Sold</Button> : null}
-                {row.status === "published" && row.purpose === "rent" ? <Button size="sm" variant="outline" onClick={() => changeStatus(row.id, "rented")}>Rented</Button> : null}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      {rows.length === 0 ? (
+        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No listings match this filter.</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {rows.map((row) => {
+            const image = coverOf(row);
+            const location = [row.area?.name, row.city?.name].filter(Boolean).join(", ");
+            const area = formatArea(row.area_value, row.area_unit);
+            return (
+              <article key={row.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:shadow-md">
+                <Link href={`/panel/properties/${row.id}`} className="block">
+                  <div className="relative aspect-[16/10] bg-muted">
+                    {image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={image} alt={row.title} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">No photo</div>
+                    )}
+                    <span className="absolute left-3 top-3 rounded bg-background/95 px-2 py-1 text-[11px] font-semibold uppercase">
+                      {row.purpose === "rent" ? "Rent" : "Sale"}
+                    </span>
+                  </div>
+                </Link>
+                <div className="flex flex-col gap-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-lg font-semibold">{row.price == null ? "Price on request" : formatPkr(row.price)}</p>
+                      <Link href={`/panel/properties/${row.id}`} className="mt-1 block font-medium underline-offset-4 hover:underline">
+                        {row.title}
+                      </Link>
+                      <p className="text-sm text-muted-foreground">{location || row.reference_code}</p>
+                    </div>
+                    <Badge>{row.status}</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {[row.bedrooms != null ? `${row.bedrooms} bd` : null, row.bathrooms != null ? `${row.bathrooms} ba` : null, area]
+                      .filter(Boolean)
+                      .join(" · ") || row.reference_code}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href={`/panel/properties/${row.id}`} className="inline-flex h-8 items-center rounded-lg border px-3 text-sm">
+                      Edit
+                    </Link>
+                    {row.status === "draft" ? <Button size="sm" onClick={() => changeStatus(row.id, "published")}>Publish</Button> : null}
+                    {row.status === "published" && row.purpose === "sale" ? (
+                      <Button size="sm" variant="outline" onClick={() => changeStatus(row.id, "sold")}>Sold</Button>
+                    ) : null}
+                    {row.status === "published" && row.purpose === "rent" ? (
+                      <Button size="sm" variant="outline" onClick={() => changeStatus(row.id, "rented")}>Rented</Button>
+                    ) : null}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

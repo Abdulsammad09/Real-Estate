@@ -32,7 +32,9 @@ class MailTest extends TestCase
         ])->assertOk();
 
         Mail::assertSent(PasswordResetMail::class, function (PasswordResetMail $mail) use ($user) {
-            return $mail->hasTo($user->email) && $mail->token !== '';
+            return $mail->hasTo($user->email)
+                && $mail->token !== ''
+                && str_contains($mail->resetUrl(), '/admin/reset-password?');
         });
     }
 

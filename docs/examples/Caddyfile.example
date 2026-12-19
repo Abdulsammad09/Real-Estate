@@ -3,15 +3,17 @@
 # Wildcard certificates need a DNS challenge. Install the Caddy DNS plugin for
 # the chosen registrar and set the provider token only on the server.
 #
-# Custom-domain HTTPS stays off until Laravel has an ask endpoint that returns
-# 200 only for a verified custom domain. Local Windows cannot prove this file.
+# Custom-domain HTTPS stays commented until this file is installed on the VPS.
+# The Laravel ask endpoint is GET /api/v1/domains/tls-ask?domain=
+# and returns 200 only for a verified or live custom domain.
+# Local Windows cannot prove this file.
 
 {
 	email {$CADDY_ACME_EMAIL}
 
-	# Enable after the Laravel ask endpoint exists.
+	# Enable on the VPS. The ask endpoint is already in the API.
 	# on_demand_tls {
-	# 	ask http://127.0.0.1:8000/api/v1/YOUR_TLS_ASK_PATH
+	# 	ask http://127.0.0.1:8000/api/v1/domains/tls-ask
 	# }
 }
 

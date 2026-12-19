@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Panel;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Panel\DuplicateListingCheckRequest;
 use App\Http\Requests\Panel\StorePropertyRequest;
 use App\Http\Requests\Panel\UpdatePropertyRequest;
 use App\Http\Requests\Panel\UpdatePropertyStatusRequest;
@@ -10,6 +11,7 @@ use App\Http\Resources\PropertyResource;
 use App\Models\Property;
 use App\Models\User;
 use App\Services\PropertyService;
+use App\Support\TenantContext;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -82,7 +84,7 @@ class PropertyController extends Controller
         $this->authorize('update', $property);
 
         return new PropertyResource(
-            $this->properties->changeStatus($property, $request->validated('status'))
+            $this->properties->changeStatus($property, $request->validated('status'), $request->safe()->only(['commission_amount', 'commission_note']))
         );
     }
 
@@ -103,12 +105,22 @@ class PropertyController extends Controller
             ->setStatusCode(201);
     }
 
+    public function duplicateCheck(DuplicateListingCheckRequest $request): JsonResponse
+    {
+        $this->authorize('viewAny', Property::class);
+        $data = $request->validated();
+
+        return response()->json([
+            'data' => $this->properties->duplicates($data, isset($data['ignore_id']) ? (int) $data['ignore_id'] : null),
+        ]);
+    }
+
     public function agents(Request $request): JsonResponse
     {
         $this->authorize('viewAny', User::class);
 
         $agents = User::query()
-            ->where('tenant_id', $request->user()->tenant_id)
+            ->where('tenant_id', app(TenantContext::class)->id())
             ->whereIn('role', [User::ROLE_AGENCY_OWNER, User::ROLE_AGENT])
             ->where('status', User::STATUS_ACTIVE)
             ->orderBy('name')

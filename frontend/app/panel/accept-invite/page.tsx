@@ -2,6 +2,7 @@
 
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { agencyHost } from "@/lib/hosts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,7 +20,7 @@ function AcceptInviteForm() {
     setError("");
     const form = new FormData(event.currentTarget);
     const subdomain = String(form.get("subdomain") ?? "").trim().toLowerCase();
-    const tenantHost = `${subdomain}.localhost`;
+    const tenantHost = agencyHost(subdomain);
     const response = await fetch("/api/auth/accept-invite", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

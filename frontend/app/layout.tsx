@@ -13,8 +13,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Real Estate SaaS",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  title: {
+    default: "Real Estate SaaS",
+    template: "%s | Real Estate SaaS",
+  },
   description: "Agency websites, listing panels, and subscriptions for real estate teams.",
+  applicationName: "Real Estate SaaS",
+  robots: { index: true, follow: true },
+  openGraph: {
+    title: "Real Estate SaaS",
+    description: "Agency websites, listing panels, and subscriptions for real estate teams.",
+    type: "website",
+    locale: "en_PK",
+    siteName: "Real Estate SaaS",
+  },
+  twitter: {
+    card: "summary",
+    title: "Real Estate SaaS",
+    description: "Agency websites, listing panels, and subscriptions for real estate teams.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

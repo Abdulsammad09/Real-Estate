@@ -77,6 +77,35 @@ class MediaTest extends TestCase
         $this->assertDatabaseMissing('property_images', ['id' => $secondId]);
     }
 
+    public function test_owner_can_upload_and_delete_a_listing_video(): void
+    {
+        Storage::fake('media');
+        [$tenant, $owner] = $this->agency();
+        $propertyId = $this->createProperty($tenant, $owner);
+        $path = tempnam(sys_get_temp_dir(), 'vid');
+        file_put_contents($path, hex2bin('000000186674797069736F6D0000000169736F6D'));
+        $video = new UploadedFile($path, 'tour.mp4', 'video/mp4', null, true);
+
+        $stored = $this->actingAs($owner, 'sanctum')
+            ->post('/api/v1/panel/properties/'.$propertyId.'/video', [
+                'video' => $video,
+            ], $this->headers($tenant))
+            ->assertOk()
+            ->json('data.video_file_url');
+
+        $this->assertNotEmpty($stored);
+        $property = \App\Models\Property::query()->withoutTenant()->findOrFail($propertyId);
+        Storage::disk('media')->assertExists($property->video_path);
+
+        $this->actingAs($owner, 'sanctum')
+            ->deleteJson("/api/v1/panel/properties/{$propertyId}/video", [], $this->host($tenant))
+            ->assertOk()
+            ->assertJsonPath('message', 'Video deleted.');
+
+        $this->assertNull($property->fresh()->video_path);
+        @unlink($path);
+    }
+
     public function test_plan_max_images_per_listing_is_enforced(): void
     {
         Storage::fake('media');

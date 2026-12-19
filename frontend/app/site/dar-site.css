@@ -1,0 +1,75 @@
+.dar-site {
+  --background: #ffffff;
+  --foreground: #17211c;
+  --card: #ffffff;
+  --card-foreground: #17211c;
+  --popover: #ffffff;
+  --popover-foreground: #17211c;
+  --primary: #0f5132;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f7f5;
+  --secondary-foreground: #0f5132;
+  --muted: #f6f7f6;
+  --muted-foreground: #5c675f;
+  --accent: #f8f1d8;
+  --accent-foreground: #3f3410;
+  --border: #e4e8e5;
+  --input: #e4e8e5;
+  --ring: #0f5132;
+  --gold: #8a7014;
+  --radius: 0.9rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-dar), "Plus Jakarta Sans", sans-serif;
+}
+
+.dar-site.dark {
+  color-scheme: dark;
+  --background: #0b1210;
+  --foreground: #f3f6f4;
+  --card: #141c19;
+  --card-foreground: #f3f6f4;
+  --popover: #18221e;
+  --popover-foreground: #f3f6f4;
+  --primary: #3d9a6a;
+  --primary-foreground: #06140d;
+  --secondary: #1c2823;
+  --secondary-foreground: #e7f3ec;
+  --muted: #18221e;
+  --muted-foreground: #a7b5ad;
+  --accent: #2a2618;
+  --accent-foreground: #f3e3a1;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 12%);
+  --ring: #3d9a6a;
+  --gold: #d4af37;
+}
+
+.dar-site .text-gold {
+  color: var(--gold);
+}
+
+.dar-site .bg-gold {
+  background-color: var(--gold);
+}
+
+.dar-site h1,
+.dar-site h2,
+.dar-site h3 {
+  font-family: var(--font-dar), "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.dar-site #calculator {
+  border-color: var(--border);
+  background: var(--muted);
+}
+
+.dar-site #calculator h2,
+.dar-site #calculator p,
+.dar-site #calculator legend,
+.dar-site #calculator label,
+.dar-site #calculator dt,
+.dar-site #calculator dd {
+  color: inherit;
+}

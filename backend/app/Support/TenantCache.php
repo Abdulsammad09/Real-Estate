@@ -28,6 +28,19 @@ class TenantCache
         Cache::forever(self::key($tenantId), self::version($tenantId) + 1);
     }
 
+    public static function remember(string $suffix, int $seconds, callable $callback, ?int $tenantId = null): mixed
+    {
+        $tenantId ??= app(TenantContext::class)->id();
+
+        if ($tenantId === null) {
+            return $callback();
+        }
+
+        $key = 'tenant.'.$tenantId.'.v'.self::version($tenantId).'.'.$suffix;
+
+        return Cache::remember($key, $seconds, $callback);
+    }
+
     private static function key(int $tenantId): string
     {
         return "tenant.{$tenantId}.cache_version";

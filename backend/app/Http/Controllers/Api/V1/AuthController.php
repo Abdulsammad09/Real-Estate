@@ -47,7 +47,7 @@ class AuthController extends Controller
         $host = $this->hosts->hostFrom($request->header('X-Tenant-Host'), $request->getHost());
 
         if ($user->isSuperAdmin()) {
-            if (! $this->hosts->isAdminHost($host)) {
+            if (! $this->hosts->isAdminHost($host) && ! $this->hosts->isMainHost($host)) {
                 RateLimiter::hit($this->throttleKey($request));
 
                 throw ValidationException::withMessages([
@@ -56,7 +56,25 @@ class AuthController extends Controller
             }
         } else {
             $tenant = $this->hosts->findTenant($host);
-            if (! $tenant || $user->tenant_id !== $tenant->id) {
+            $onSharedLogin = $this->hosts->isMainHost($host) || $this->hosts->isApiHost($host);
+
+            if ($tenant && $user->tenant_id !== $tenant->id) {
+                RateLimiter::hit($this->throttleKey($request));
+
+                throw ValidationException::withMessages([
+                    'email' => ['These credentials do not match our records.'],
+                ]);
+            }
+
+            if (! $tenant && ! $onSharedLogin) {
+                RateLimiter::hit($this->throttleKey($request));
+
+                throw ValidationException::withMessages([
+                    'email' => ['These credentials do not match our records.'],
+                ]);
+            }
+
+            if (! $tenant && $user->tenant_id === null) {
                 RateLimiter::hit($this->throttleKey($request));
 
                 throw ValidationException::withMessages([

@@ -8,6 +8,7 @@ use App\Http\Requests\Panel\UpdateAgentStatusRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\AgentInviteService;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,7 +20,7 @@ class TeamController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $agents = User::query()
-            ->where('tenant_id', $request->user()->tenant_id)
+            ->where('tenant_id', app(TenantContext::class)->id())
             ->where('role', User::ROLE_AGENT)
             ->orderBy('name')
             ->get();

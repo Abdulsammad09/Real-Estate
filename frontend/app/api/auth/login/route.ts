@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   }
   const requestHost = request.headers.get("host") ?? "admin.localhost";
   const tenantHost = typeof body.tenant_host === "string" ? body.tenant_host.trim().toLowerCase() : "";
-  const host = tenantHost || (requestHost.startsWith("admin.") || requestHost.startsWith("localhost") ? "admin.localhost" : requestHost);
+  const host = tenantHost || requestHost;
 
   const response = await fetch(laravelUrl("/api/v1/auth/login"), {
     method: "POST",
@@ -41,8 +41,8 @@ export async function POST(request: Request) {
     path: "/",
   });
 
-  if (payload.user?.role !== "super_admin") {
-    result.cookies.set(TENANT_COOKIE, host, {
+  if (payload.user?.role !== "super_admin" && tenantHost) {
+    result.cookies.set(TENANT_COOKIE, tenantHost, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",

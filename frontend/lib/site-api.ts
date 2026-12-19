@@ -16,9 +16,18 @@ export type SiteSettings = {
   about_text: string | null;
   facebook: string | null;
   instagram: string | null;
+  heading_font: string;
+  body_font: string;
+  heading_font_family: string;
+  body_font_family: string;
+  heading_font_google: string | null;
+  body_font_google: string | null;
+  enabled_property_type_ids: number[];
   watermark_enabled: boolean;
   show_powered_by: boolean;
   menu_pages: unknown[];
+  google_analytics_id?: string | null;
+  google_site_verification?: string | null;
 };
 
 export type SiteListing = {
@@ -37,6 +46,11 @@ export type SiteListing = {
   area_sqft: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
+  floor_number: number | null;
+  plot_length: number | null;
+  plot_width: number | null;
+  is_corner_plot: boolean | null;
+  has_boundary_wall: boolean | null;
   furnished: string | null;
   status: string;
   is_featured: boolean;
@@ -46,14 +60,21 @@ export type SiteListing = {
     medium_url?: string | null;
     thumb_url?: string | null;
   } | null;
+  images?: {
+    id: number;
+    url?: string | null;
+    medium_url?: string | null;
+    thumb_url?: string | null;
+  }[];
 };
 
 export type SiteHomeData = {
   settings: SiteSettings;
   featured: SiteListing[];
   latest: SiteListing[];
+  plots: SiteListing[];
   counts_by_type: { id: number; name: string | null; slug: string | null; count: number }[];
-  counts_by_area: { id: number; name: string | null; slug: string | null; count: number }[];
+  counts_by_area: { id: number; name: string | null; slug: string | null; city_slug?: string | null; city_name?: string | null; count: number }[];
 };
 
 export type SitePayload<T> =
@@ -67,7 +88,7 @@ export const DEFAULT_SECONDARY = "#0E2A47";
 
 export async function getRequestHost(): Promise<string> {
   const store = await headers();
-  return store.get("x-forwarded-host") ?? store.get("host") ?? "";
+  return store.get("x-tenant-host") ?? store.get("x-forwarded-host") ?? store.get("host") ?? "";
 }
 
 export async function getSiteSettings(): Promise<SitePayload<SiteSettings>> {

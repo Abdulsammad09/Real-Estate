@@ -19,4 +19,16 @@ return [
         'image/png',
         'image/webp',
     ],
+
+    'video_max_upload_kb' => (int) env('MEDIA_VIDEO_MAX_UPLOAD_KB', 51200),
+
+    'video_mimes' => [
+        'video/mp4',
+        'video/webm',
+    ],
+
+    'video_extensions' => [
+        'mp4',
+        'webm',
+    ],
 ];

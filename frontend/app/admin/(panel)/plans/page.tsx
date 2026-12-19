@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { AdminEmpty, AdminPageHeader, AdminPanel, AdminTableCard } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,43 +53,48 @@ export default function PlansPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Plans</h1>
-      <form className="grid gap-3 rounded-xl bg-background p-4 ring-1 ring-foreground/10 md:grid-cols-3" onSubmit={createPlan}>
-        <Field name="name" label="Name" />
-        <Field name="slug" label="Slug" />
-        <Field name="price_monthly" label="Monthly PKR" type="number" />
-        <Field name="price_yearly" label="Yearly PKR" type="number" />
-        <Field name="max_listings" label="Max listings" type="number" />
-        <Field name="max_agents" label="Max agents" type="number" />
-        <Field name="max_images_per_listing" label="Images per listing" type="number" />
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="custom_domain_allowed" />
-          Custom domain allowed
-        </label>
-        <div className="flex items-end">
-          <Button type="submit">Create plan</Button>
-        </div>
-      </form>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Monthly</TableHead>
-            <TableHead>Listings</TableHead>
-            <TableHead>Agents</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {plans.map((plan) => (
-            <TableRow key={plan.id}>
-              <TableCell>{plan.name}</TableCell>
-              <TableCell>{plan.price_monthly}</TableCell>
-              <TableCell>{plan.max_listings}</TableCell>
-              <TableCell>{plan.max_agents}</TableCell>
+      <AdminPageHeader title="Plans" description="Set listing, agent, and image limits for each subscription plan." />
+      <AdminPanel>
+        <form className="grid gap-3 md:grid-cols-3" onSubmit={createPlan}>
+          <Field name="name" label="Name" />
+          <Field name="slug" label="Slug" />
+          <Field name="price_monthly" label="Monthly PKR" type="number" />
+          <Field name="price_yearly" label="Yearly PKR" type="number" />
+          <Field name="max_listings" label="Max listings" type="number" />
+          <Field name="max_agents" label="Max agents" type="number" />
+          <Field name="max_images_per_listing" label="Images per listing" type="number" />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="custom_domain_allowed" className="size-4" />
+            Custom domain allowed
+          </label>
+          <div className="flex items-end">
+            <Button type="submit">Create plan</Button>
+          </div>
+        </form>
+      </AdminPanel>
+      <AdminTableCard>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Monthly</TableHead>
+              <TableHead>Listings</TableHead>
+              <TableHead>Agents</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {plans.map((plan) => (
+              <TableRow key={plan.id}>
+                <TableCell className="font-medium">{plan.name}</TableCell>
+                <TableCell>{plan.price_monthly}</TableCell>
+                <TableCell>{plan.max_listings}</TableCell>
+                <TableCell>{plan.max_agents}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {plans.length === 0 ? <AdminEmpty>No plans yet.</AdminEmpty> : null}
+      </AdminTableCard>
     </div>
   );
 }

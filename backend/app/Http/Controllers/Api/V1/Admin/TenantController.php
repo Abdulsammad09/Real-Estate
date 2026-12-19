@@ -35,10 +35,26 @@ class TenantController extends Controller
 
     public function store(StoreTenantRequest $request): JsonResponse
     {
+        $data = $request->validated();
         $tenant = Tenant::query()->create([
-            ...$request->validated(),
-            'status' => $request->validated('status') ?? Tenant::STATUS_PENDING,
+            'name' => $data['name'],
+            'slug' => $data['slug'],
+            'subdomain' => $data['subdomain'],
+            'email' => $data['email'] ?? ($data['owner_email'] ?? null),
+            'phone' => $data['phone'] ?? null,
+            'status' => $data['status'] ?? Tenant::STATUS_PENDING,
         ]);
+
+        if (! empty($data['owner_email']) && ! empty($data['owner_password'])) {
+            User::query()->create([
+                'tenant_id' => $tenant->id,
+                'name' => $data['owner_name'] ?: $tenant->name,
+                'email' => $data['owner_email'],
+                'password' => $data['owner_password'],
+                'role' => User::ROLE_AGENCY_OWNER,
+                'status' => User::STATUS_ACTIVE,
+            ]);
+        }
 
         $this->sendWelcomeMail($tenant);
 

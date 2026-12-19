@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { adminSelectClass, AdminEmpty, AdminPageHeader, AdminPanel, AdminTableCard } from "@/components/admin/admin-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,11 +80,12 @@ export default function AreasPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Areas</h1>
-      <form className="grid gap-3 rounded-xl bg-background p-4 ring-1 ring-foreground/10 md:grid-cols-4" onSubmit={createArea}>
+      <AdminPageHeader title="Areas" description="Maintain the shared area catalogue and review agency requests." />
+      <AdminPanel>
+      <form className="grid gap-3 md:grid-cols-4" onSubmit={createArea}>
         <div className="flex flex-col gap-2">
           <Label htmlFor="city_id">City</Label>
-          <select id="city_id" name="city_id" required className="h-9 rounded-lg border border-input bg-transparent px-3 text-sm" defaultValue="">
+          <select id="city_id" name="city_id" required className={adminSelectClass} defaultValue="">
             <option value="" disabled>
               Select
             </option>
@@ -96,7 +98,7 @@ export default function AreasPage() {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="parent_id">Parent area</Label>
-          <select id="parent_id" name="parent_id" className="h-9 rounded-lg border border-input bg-transparent px-3 text-sm" defaultValue="">
+          <select id="parent_id" name="parent_id" className={adminSelectClass} defaultValue="">
             <option value="">None</option>
             {areas.map((area) => (
               <option key={area.id} value={area.id}>
@@ -113,11 +115,12 @@ export default function AreasPage() {
           <Button type="submit">Add area</Button>
         </div>
       </form>
+      </AdminPanel>
       <div className="flex items-center gap-3">
         <Label htmlFor="filter-city">Filter city</Label>
         <select
           id="filter-city"
-          className="h-9 rounded-lg border border-input bg-transparent px-3 text-sm"
+          className={`${adminSelectClass} w-56`}
           value={cityId}
           onChange={(event) => {
             setCityId(event.target.value);
@@ -133,6 +136,7 @@ export default function AreasPage() {
         </select>
       </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <AdminTableCard>
       <Table>
         <TableHeader>
           <TableRow>
@@ -145,7 +149,7 @@ export default function AreasPage() {
         <TableBody>
           {areas.map((area) => (
             <TableRow key={area.id}>
-              <TableCell>{area.name}</TableCell>
+              <TableCell className="font-medium">{area.name}</TableCell>
               <TableCell>{area.slug}</TableCell>
               <TableCell>{area.city?.name}</TableCell>
               <TableCell>
@@ -155,7 +159,10 @@ export default function AreasPage() {
           ))}
         </TableBody>
       </Table>
+      {areas.length === 0 ? <AdminEmpty>No areas in this view.</AdminEmpty> : null}
+      </AdminTableCard>
       <h2 className="text-lg font-semibold">Area requests</h2>
+      <AdminTableCard>
       <Table>
         <TableHeader>
           <TableRow>
@@ -189,6 +196,8 @@ export default function AreasPage() {
           ))}
         </TableBody>
       </Table>
+      {requests.length === 0 ? <AdminEmpty>No area requests.</AdminEmpty> : null}
+      </AdminTableCard>
     </div>
   );
 }

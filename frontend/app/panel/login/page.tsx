@@ -1,9 +1,10 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -17,14 +18,12 @@ export default function PanelLoginPage() {
     setPending(true);
     setError("");
     const form = new FormData(event.currentTarget);
-    const subdomain = String(form.get("subdomain") ?? "").trim().toLowerCase();
     const response = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         email: form.get("email"),
         password: form.get("password"),
-        tenant_host: `${subdomain}.localhost`,
       }),
     });
     const payload = await response.json();
@@ -38,17 +37,14 @@ export default function PanelLoginPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-muted/30 p-6">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-full items-center justify-center bg-muted/40 p-6">
+      <Card className="w-full max-w-md shadow-sm">
         <CardHeader>
-          <CardTitle>Agency login</CardTitle>
+          <CardTitle className="text-xl">Dashboard login</CardTitle>
+          <CardDescription>Sign in as super admin, agency owner, or agent.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-4" onSubmit={onSubmit}>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="subdomain">Agency subdomain</Label>
-              <Input id="subdomain" name="subdomain" required placeholder="alpha" />
-            </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" name="email" type="email" required />
@@ -58,9 +54,12 @@ export default function PanelLoginPage() {
               <Input id="password" name="password" type="password" required />
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" className="w-full" disabled={pending}>
               {pending ? "Signing in..." : "Sign in"}
             </Button>
+            <Link href="/panel/forgot-password" className="text-center text-sm text-muted-foreground underline-offset-4 hover:underline">
+              Forgot password
+            </Link>
           </form>
         </CardContent>
       </Card>

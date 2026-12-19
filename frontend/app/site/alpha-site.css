@@ -1,0 +1,99 @@
+.alpha-site {
+  --alpha-ink: #1c1915;
+  --alpha-cream: #f6f1e8;
+  --alpha-paper: #fffdf9;
+  --alpha-line: #e6d9c8;
+  background:
+    radial-gradient(circle at top left, rgba(15, 110, 107, 0.08), transparent 28rem),
+    var(--alpha-cream);
+  color: var(--alpha-ink);
+}
+
+.alpha-site .site-header {
+  border-color: var(--alpha-line);
+  background: rgba(255, 253, 249, 0.92);
+  box-shadow: 0 10px 30px rgba(28, 25, 21, 0.06);
+}
+
+.alpha-site .site-header a {
+  letter-spacing: 0.01em;
+}
+
+.alpha-site .site-footer {
+  border-color: transparent;
+  background: #171411;
+  color: #e7dccb;
+}
+
+.alpha-site .home-hero {
+  min-height: 36rem;
+}
+
+.alpha-site .home-hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 0.95;
+}
+
+.alpha-site .home-search {
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--alpha-paper);
+  box-shadow: 0 24px 60px rgba(15, 12, 8, 0.22);
+}
+
+.alpha-site .home-paths {
+  background: transparent;
+  border: 0;
+}
+
+.alpha-site .home-paths > div {
+  gap: 1rem;
+  background: transparent;
+  padding: 1.5rem 1rem 0;
+}
+
+.alpha-site .home-paths a {
+  border: 1px solid var(--alpha-line);
+  border-radius: 1.25rem;
+  background: var(--alpha-paper);
+  box-shadow: 0 10px 24px rgba(28, 25, 21, 0.05);
+}
+
+.alpha-site .property-card {
+  border-color: var(--alpha-line);
+  border-radius: 1.4rem;
+  background: var(--alpha-paper);
+  box-shadow: 0 14px 34px rgba(28, 25, 21, 0.07);
+}
+
+.alpha-site .property-card:hover {
+  box-shadow: 0 22px 44px rgba(28, 25, 21, 0.12);
+}
+
+.alpha-site .search-filters,
+.alpha-site .save-search {
+  border-color: var(--alpha-line);
+  border-radius: 1.4rem;
+  background: var(--alpha-paper);
+  box-shadow: 0 12px 28px rgba(28, 25, 21, 0.05);
+}
+
+.alpha-site .site-search h1,
+.alpha-site .site-detail h1 {
+  letter-spacing: -0.04em;
+}
+
+.alpha-site .site-detail section,
+.alpha-site .site-detail aside section {
+  border-radius: 1.25rem;
+}
+
+.alpha-site .site-home section {
+  scroll-margin-top: 5rem;
+}
+
+.alpha-site main h1 {
+  color: var(--alpha-ink);
+}

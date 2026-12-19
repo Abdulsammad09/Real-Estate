@@ -1,9 +1,12 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Shield } from "lucide-react";
+import { AdminThemeToggle } from "@/components/admin/admin-theme";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -40,10 +43,23 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-muted/30 p-6">
-      <Card className="w-full max-w-md">
+    <div className="relative flex min-h-screen items-center justify-center bg-muted/40 p-6">
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between px-6 py-5">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+            <Shield className="size-4" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold">Real Estate SaaS</p>
+            <p className="text-xs text-muted-foreground">Platform administration</p>
+          </div>
+        </div>
+        <AdminThemeToggle />
+      </div>
+      <Card className="w-full max-w-md shadow-sm">
         <CardHeader>
-          <CardTitle>Super admin login</CardTitle>
+          <CardTitle className="text-xl">Super admin login</CardTitle>
+          <CardDescription>Manage agencies, plans, and the shared property catalogue.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-4" onSubmit={onSubmit}>
@@ -56,9 +72,12 @@ export default function AdminLoginPage() {
               <Input id="password" name="password" type="password" required />
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" className="w-full" disabled={pending}>
               {pending ? "Signing in..." : "Sign in"}
             </Button>
+            <Link href="/admin/forgot-password" className="text-center text-sm text-muted-foreground underline-offset-4 hover:underline">
+              Forgot password
+            </Link>
           </form>
         </CardContent>
       </Card>

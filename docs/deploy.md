@@ -119,9 +119,9 @@ php artisan queue:work --sleep=1 --tries=3 --timeout=90
 
 - [ ] Agency points a CNAME at the base domain, then Verify DNS in the panel.
 - [ ] Treat `custom_domain_status=verified` as DNS checked only.
-- [ ] Add the Laravel ask endpoint before enabling custom-domain HTTPS. The current API has no ask route. Caddy on-demand TLS must call that endpoint and issue a certificate only for a verified custom domain.
-- [ ] Enable the on-demand site block in the Caddy example only after the ask endpoint exists and returns allow/deny correctly.
-- [ ] After HTTPS works on the custom domain, 301 the tenant subdomain to that custom domain. Canonical tags alone are not the redirect.
+- [ ] The Laravel ask endpoint is `GET /api/v1/domains/tls-ask?domain=`. It returns 200 only when the custom domain is `verified` or `live`.
+- [ ] Enable the on-demand site block in the Caddy example on the VPS after that ask endpoint is reachable from Caddy.
+- [ ] After HTTPS works, the owner uses Launch HTTPS in settings. The API marks the domain `live` only when `https://{domain}` responds. The tenant subdomain then 301s to the custom domain.
 - [ ] Prove one real custom domain on the VPS. This cannot be finished on local Windows.
 
 ### Release hygiene

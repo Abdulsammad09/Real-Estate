@@ -93,16 +93,16 @@ export function PropertyImages({ propertyId }: { propertyId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-background p-4">
+    <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Images</h2>
+          <h2 className="text-lg font-semibold">Photos</h2>
           <p className="text-sm text-muted-foreground">
             JPEG, PNG, or WebP. Stored as WebP.
             {limit !== null ? ` ${images.length} of ${limit} used.` : ""}
           </p>
         </div>
-        <label className="inline-flex h-8 cursor-pointer items-center rounded-lg bg-primary px-3 text-sm text-primary-foreground">
+        <label className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">
           {pending ? "Uploading..." : "Upload images"}
           <input
             type="file"
@@ -119,15 +119,17 @@ export function PropertyImages({ propertyId }: { propertyId: string }) {
       </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {images.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No images yet.</p>
+        <p className="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">No photos yet. Upload listing images to show them on the public card.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {images.map((image, index) => (
-            <div key={image.id} className="flex flex-col gap-2 rounded-lg border p-3">
+            <div key={image.id} className="flex flex-col gap-2 rounded-xl border bg-background p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={image.thumb_url ?? image.url ?? ""}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="h-36 w-full rounded-md object-cover"
               />
               <div className="flex flex-wrap gap-2">

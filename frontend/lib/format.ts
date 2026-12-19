@@ -38,6 +38,44 @@ export function whatsappHref(phone: string | null | undefined): string | null {
   return `https://wa.me/${canonical}`;
 }
 
+export const MARLA_SQFT = 225;
+
+export function pricePerMarla(
+  price: number | null | undefined,
+  areaSqft: number | null | undefined,
+  areaValue?: number | string | null,
+  areaUnit?: string | null,
+): string | null {
+  if (price == null || !Number.isFinite(price) || price <= 0) {
+    return null;
+  }
+
+  let marla = 0;
+  if (areaSqft != null && Number.isFinite(areaSqft) && areaSqft > 0) {
+    marla = areaSqft / MARLA_SQFT;
+  } else {
+    const value = Number(areaValue);
+    if (!Number.isFinite(value) || value <= 0) {
+      return null;
+    }
+    if (areaUnit === "marla") {
+      marla = value;
+    } else if (areaUnit === "kanal") {
+      marla = value * 20;
+    } else if (areaUnit === "sqft") {
+      marla = value / MARLA_SQFT;
+    } else if (areaUnit === "sqyd") {
+      marla = (value * 9) / MARLA_SQFT;
+    }
+  }
+
+  if (marla <= 0) {
+    return null;
+  }
+
+  return `${formatPkr(Math.round(price / marla))} per marla`;
+}
+
 export function formatArea(value: number | string | null | undefined, unit: string | null | undefined): string | null {
   if (value === null || value === undefined || value === "") {
     return null;

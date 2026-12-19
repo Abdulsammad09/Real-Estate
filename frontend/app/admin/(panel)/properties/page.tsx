@@ -30,7 +30,10 @@ export default function AdminPropertiesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Properties</h1>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Properties</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Search listings across every agency.</p>
+      </div>
       <Input
         value={search}
         onChange={(event) => setSearch(event.target.value)}
@@ -42,6 +45,7 @@ export default function AdminPropertiesPage() {
         placeholder="Search title or reference"
         className="max-w-sm"
       />
+      <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-foreground/10">
       <Table>
         <TableHeader>
           <TableRow>
@@ -60,12 +64,13 @@ export default function AdminPropertiesPage() {
               <TableCell>{row.reference_code}</TableCell>
               <TableCell>{row.title}</TableCell>
               <TableCell>{row.purpose}</TableCell>
-              <TableCell><Badge>{row.status}</Badge></TableCell>
-              <TableCell>{row.price ?? "—"}</TableCell>
+              <TableCell><Badge variant="secondary">{row.status}</Badge></TableCell>
+              <TableCell>{row.price == null ? "—" : `PKR ${row.price.toLocaleString("en-PK")}`}</TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }

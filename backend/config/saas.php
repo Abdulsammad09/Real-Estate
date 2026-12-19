@@ -18,4 +18,9 @@ return [
         'status', 'preview', 'dashboard', 'saas', 'ftp', 'smtp', 'webmail',
         'blog', 'ns1',
     ],
+
+    'reserved_cms_slugs' => [
+        'buy', 'rent', 'properties', 'property', 'panel', 'admin',
+        'contact', 'plots', 'saved', 'saved-search', 'cities', 'city', 'blog', 'embed', 'sitemap.xml', 'robots.txt',
+    ],
 ];

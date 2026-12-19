@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { adminSelectClass, AdminEmpty, AdminPageHeader, AdminPanel, AdminTableCard } from "@/components/admin/admin-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,8 +76,9 @@ export function MasterCrud({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <form className="grid gap-3 rounded-xl bg-background p-4 ring-1 ring-foreground/10 md:grid-cols-3" onSubmit={createRow}>
+      <AdminPageHeader title={title} description="Add a record, then activate or deactivate it from the table." />
+      <AdminPanel>
+      <form className="grid gap-3 md:grid-cols-3" onSubmit={createRow}>
         {fields.map((field) => (
           <div key={field.name} className="flex flex-col gap-2">
             <Label htmlFor={field.name}>{field.label}</Label>
@@ -85,7 +87,7 @@ export function MasterCrud({
                 id={field.name}
                 name={field.name}
                 required={field.required !== false}
-                className="h-9 rounded-lg border border-input bg-transparent px-3 text-sm"
+                className={adminSelectClass}
                 defaultValue=""
               >
                 <option value="" disabled>
@@ -113,7 +115,9 @@ export function MasterCrud({
           <Button type="submit">Add</Button>
         </div>
       </form>
+      </AdminPanel>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <AdminTableCard>
       <Table>
         <TableHeader>
           <TableRow>
@@ -142,6 +146,8 @@ export function MasterCrud({
           ))}
         </TableBody>
       </Table>
+      {rows.length === 0 ? <AdminEmpty>No records yet.</AdminEmpty> : null}
+      </AdminTableCard>
     </div>
   );
 }

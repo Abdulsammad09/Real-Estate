@@ -19,6 +19,7 @@ class MasterDataSeeder extends Seeder
             ['Upper Portion', 'residential'],
             ['Farm House', 'residential'],
             ['Plot', 'plot'],
+            ['Land', 'plot'],
             ['Commercial Plot', 'plot'],
             ['Shop', 'commercial'],
             ['Office', 'commercial'],

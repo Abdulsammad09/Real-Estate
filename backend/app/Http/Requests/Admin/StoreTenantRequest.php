@@ -21,6 +21,9 @@ class StoreTenantRequest extends FormRequest
             'email' => ['nullable', 'email'],
             'phone' => ['nullable', 'string', 'max:32'],
             'status' => ['sometimes', Rule::in(['pending', 'active', 'suspended', 'expired', 'cancelled'])],
+            'owner_name' => ['nullable', 'string', 'max:160'],
+            'owner_email' => ['nullable', 'email', 'max:160', Rule::unique('users', 'email')],
+            'owner_password' => ['nullable', 'string', 'min:8', 'required_with:owner_email'],
         ];
     }
 }

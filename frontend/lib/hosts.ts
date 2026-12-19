@@ -98,3 +98,86 @@ export function apexHostForWww(hostHeader: string | null | undefined): string {
   }
   return baseDomain();
 }
+
+const RESERVED_PATHS = new Set<string>([
+  ...RESERVED_SUBDOMAINS,
+  "buy",
+  "rent",
+  "properties",
+  "property",
+  "contact",
+  "plots",
+  "saved",
+  "saved-search",
+  "cities",
+  "city",
+  "blog",
+  "embed",
+  "agents",
+  "mortgage",
+  "signup",
+  "login",
+  "forgot-password",
+  "reset-password",
+  "site",
+  "website-not-found",
+  "website-unavailable",
+  "sitemap.xml",
+  "robots.txt",
+]);
+
+export function isMainHost(hostHeader: string | null | undefined): boolean {
+  const host = normalizeHost(hostHeader);
+  return (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host === marketingHost() ||
+    host === baseDomain()
+  );
+}
+
+export const PUBLIC_SITE_SLUGS = ["alpha", "dar-estates"] as const;
+
+export function isPublicSiteSlug(slug: string | null | undefined): boolean {
+  const value = (slug ?? "").trim().toLowerCase();
+  return (PUBLIC_SITE_SLUGS as readonly string[]).includes(value);
+}
+
+export function subdomainFromTenantHost(hostHeader: string | null | undefined): string | null {
+  const host = normalizeHost(hostHeader);
+  const suffix = `.${baseDomain()}`;
+  if (!host.endsWith(suffix)) {
+    return null;
+  }
+
+  const subdomain = host.slice(0, -suffix.length);
+  if (!subdomain || subdomain.includes(".")) {
+    return null;
+  }
+
+  return subdomain;
+}
+
+export function agencyHost(subdomain: string): string {
+  return `${subdomain.trim().toLowerCase()}.${baseDomain()}`;
+}
+
+export function agencySlugFromPath(pathname: string): string | null {
+  const segment = pathname.split("/").filter(Boolean)[0] ?? "";
+  if (!segment || RESERVED_PATHS.has(segment) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(segment)) {
+    return null;
+  }
+  return segment;
+}
+
+export function stripAgencyPrefix(pathname: string, slug: string): string {
+  const prefix = `/${slug}`;
+  if (pathname === prefix) {
+    return "/";
+  }
+  if (pathname.startsWith(`${prefix}/`)) {
+    return pathname.slice(prefix.length) || "/";
+  }
+  return pathname;
+}

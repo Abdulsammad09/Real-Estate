@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { agencyHost } from "@/lib/hosts";
 import { laravelFetch } from "@/lib/laravel";
 
 const TENANT_COOKIE = "saas_tenant_host";
@@ -6,7 +7,10 @@ const TENANT_COOKIE = "saas_tenant_host";
 async function proxy(request: NextRequest, path: string[]) {
   const search = request.nextUrl.search;
   const target = `/api/v1/panel/${path.join("/")}${search}`;
-  const host = request.cookies.get(TENANT_COOKIE)?.value ?? request.headers.get("host") ?? "";
+  const host = request.cookies.get("saas_admin_tenant")?.value
+    ?? request.cookies.get(TENANT_COOKIE)?.value
+    ?? request.headers.get("host")
+    ?? "";
 
   const init: RequestInit = {
     method: request.method,
@@ -39,7 +43,7 @@ async function proxy(request: NextRequest, path: string[]) {
       const payload = JSON.parse(text) as { data?: { subdomain?: string } };
       const subdomain = payload.data?.subdomain?.trim().toLowerCase();
       if (subdomain) {
-        result.cookies.set(TENANT_COOKIE, `${subdomain}.localhost`, {
+        result.cookies.set(TENANT_COOKIE, agencyHost(subdomain), {
           httpOnly: true,
           sameSite: "lax",
           secure: process.env.NODE_ENV === "production",

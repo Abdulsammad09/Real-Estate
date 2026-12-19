@@ -20,7 +20,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeadService
 {
-    public function __construct(private TenantContext $tenantContext) {}
+    public function __construct(
+        private TenantContext $tenantContext,
+        private AgencyNoticeService $notices,
+    ) {}
 
     public function relations(): array
     {
@@ -65,6 +68,7 @@ class LeadService
 
         $lead = $lead->fresh($this->relations());
         $this->notifyOwnerOfNewLead($tenant, $lead);
+        $this->notices->lead($tenant, $lead->name, $lead->phone);
 
         return $lead;
     }

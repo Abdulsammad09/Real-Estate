@@ -32,9 +32,9 @@ export default function TeamPage() {
     const meResponse = await fetch("/api/auth/me");
     const mePayload = await meResponse.json();
     const role = mePayload.data?.role ?? mePayload.role;
-    if (role && role !== "agency_owner") {
+    if (role && role !== "agency_owner" && role !== "super_admin") {
       setForbidden(true);
-      setError("Only the agency owner can manage the team.");
+      setError("Only the agency main account or super admin can manage child accounts.");
       return;
     }
 
@@ -97,7 +97,8 @@ export default function TeamPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Team</h1>
+      <h1 className="text-2xl font-semibold">Child accounts</h1>
+      <p className="text-sm text-muted-foreground">The agency main account invites agents as child accounts.</p>
       <form className="grid gap-4 rounded-xl border bg-background p-4 md:grid-cols-4" onSubmit={invite}>
         <div className="flex flex-col gap-2">
           <Label htmlFor="name">Name</Label>

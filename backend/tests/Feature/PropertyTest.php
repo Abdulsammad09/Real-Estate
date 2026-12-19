@@ -28,7 +28,10 @@ class PropertyTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.status', 'draft')
             ->assertJsonPath('data.reference_code', 'PRP-00001')
-            ->assertJsonPath('data.area_sqft', 2250);
+            ->assertJsonPath('data.area_sqft', 2250)
+            ->assertJsonPath('data.floor_number', 1)
+            ->assertJsonPath('data.plot_length', null)
+            ->assertJsonPath('data.is_corner_plot', null);
 
         $id = $created->json('data.id');
 
@@ -41,6 +44,50 @@ class PropertyTest extends TestCase
             ->getJson('/api/v1/panel/plan-usage', $this->host($tenant))
             ->assertOk()
             ->assertJsonPath('listings_used', 1);
+    }
+
+    public function test_owner_can_save_listing_coordinates(): void
+    {
+        [$tenant, $owner] = $this->agency();
+
+        $created = $this->actingAs($owner, 'sanctum')
+            ->postJson('/api/v1/panel/properties', $this->listingPayload([
+                'latitude' => 31.4729904,
+                'longitude' => 74.4441236,
+            ]), $this->host($tenant))
+            ->assertCreated()
+            ->assertJsonPath('data.latitude', 31.4729904)
+            ->assertJsonPath('data.longitude', 74.4441236);
+
+        $id = $created->json('data.id');
+
+        $this->actingAs($owner, 'sanctum')
+            ->putJson("/api/v1/panel/properties/{$id}", [
+                'latitude' => 31.5204,
+                'longitude' => 74.3587,
+            ], $this->host($tenant))
+            ->assertOk()
+            ->assertJsonPath('data.latitude', 31.5204)
+            ->assertJsonPath('data.longitude', 74.3587);
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson('/api/v1/panel/properties', $this->listingPayload([
+                'title' => 'Missing longitude',
+                'latitude' => 31.5,
+            ]), $this->host($tenant))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['longitude']);
+
+        $this->actingAs($owner, 'sanctum')
+            ->patchJson("/api/v1/panel/properties/{$id}/status", ['status' => 'published'], $this->host($tenant))
+            ->assertOk();
+
+        $slug = Property::query()->withoutTenant()->findOrFail($id)->slug;
+
+        $this->getJson('/api/v1/site/properties/'.$slug, $this->host($tenant))
+            ->assertOk()
+            ->assertJsonPath('data.latitude', 31.5204)
+            ->assertJsonPath('data.longitude', 74.3587);
     }
 
     public function test_agent_sees_only_own_properties(): void
@@ -115,11 +162,23 @@ class PropertyTest extends TestCase
                 'property_type_id' => $plot->id,
                 'bedrooms' => 4,
                 'bathrooms' => 3,
+                'floors' => 2,
+                'floor_number' => 1,
                 'furnished' => 'full',
+                'plot_length' => 50,
+                'plot_width' => 30,
+                'is_corner_plot' => true,
+                'has_boundary_wall' => true,
             ]), $this->host($tenant))
             ->assertCreated()
             ->assertJsonPath('data.bedrooms', null)
-            ->assertJsonPath('data.furnished', null);
+            ->assertJsonPath('data.floors', null)
+            ->assertJsonPath('data.floor_number', null)
+            ->assertJsonPath('data.furnished', null)
+            ->assertJsonPath('data.plot_length', 50)
+            ->assertJsonPath('data.plot_width', 30)
+            ->assertJsonPath('data.is_corner_plot', true)
+            ->assertJsonPath('data.has_boundary_wall', true);
     }
 
     public function test_other_tenant_cannot_read_a_property(): void
@@ -202,6 +261,8 @@ class PropertyTest extends TestCase
             'area_value' => 10,
             'area_unit' => 'marla',
             'bedrooms' => 5,
+            'floors' => 2,
+            'floor_number' => 1,
             'status' => 'draft',
         ], $overrides);
     }

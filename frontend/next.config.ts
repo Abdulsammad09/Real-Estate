@@ -1,7 +1,21 @@
 import type { NextConfig } from "next";
 
+const laravelApi = (process.env.LARAVEL_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["*.localhost", "admin.localhost"],
+  async rewrites() {
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${laravelApi}/api/v1/:path*`,
+      },
+      {
+        source: "/storage/:path*",
+        destination: `${laravelApi}/storage/:path*`,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
@@ -21,6 +35,16 @@ const nextConfig: NextConfig = {
         pathname: "/storage/**",
       },
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: "/embed/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors *" },
+        ],
+      },
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,

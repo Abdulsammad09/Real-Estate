@@ -7,10 +7,14 @@ use App\Http\Requests\Panel\RequestCustomDomainRequest;
 use App\Http\Requests\Panel\UpdateSettingsRequest;
 use App\Http\Requests\Panel\UpdateSubdomainRequest;
 use App\Models\Tenant;
+use App\Services\CustomDomainLaunchService;
 use App\Services\PlanLimitService;
+use App\Models\PropertyType;
+use App\Support\CanonicalUrl;
 use App\Support\PakistaniPhone;
 use App\Support\TenantCache;
 use App\Support\TenantContext;
+use App\Support\Typography;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
@@ -23,6 +27,8 @@ class SettingsController extends Controller
     public function __construct(
         private TenantContext $tenantContext,
         private PlanLimitService $planLimits,
+        private CustomDomainLaunchService $domainLaunch,
+        private CanonicalUrl $canonicalUrl,
     ) {}
 
     public function show(): JsonResponse
@@ -42,6 +48,28 @@ class SettingsController extends Controller
         $settings['about_text'] = $data['about_text'] ?? ($settings['about_text'] ?? null);
         $settings['facebook'] = $data['facebook'] ?? ($settings['facebook'] ?? null);
         $settings['instagram'] = $data['instagram'] ?? ($settings['instagram'] ?? null);
+        if (array_key_exists('heading_font', $data)) {
+            $settings['heading_font'] = $data['heading_font'] ?: Typography::heading($settings);
+        }
+        if (array_key_exists('body_font', $data)) {
+            $settings['body_font'] = $data['body_font'] ?: Typography::body($settings);
+        }
+        if ($request->exists('sms_alerts_enabled')) {
+            $settings['sms_alerts_enabled'] = $request->boolean('sms_alerts_enabled');
+        }
+        if ($request->exists('whatsapp_lead_notice')) {
+            $settings['whatsapp_lead_notice'] = $request->boolean('whatsapp_lead_notice');
+        }
+        if ($request->exists('google_analytics_id')) {
+            $settings['google_analytics_id'] = $data['google_analytics_id'] ?: null;
+        }
+        if ($request->exists('google_site_verification')) {
+            $settings['google_site_verification'] = $data['google_site_verification'] ?: null;
+        }
+        if ($request->exists('enabled_property_type_ids') || $request->boolean('property_types_submitted')) {
+            $ids = $data['enabled_property_type_ids'] ?? [];
+            $settings['enabled_property_type_ids'] = array_values(array_unique(array_filter(array_map('intval', is_array($ids) ? $ids : []))));
+        }
 
         if ($request->hasFile('logo')) {
             $path = $request->file('logo')->store("tenants/{$tenant->id}", 'public');
@@ -132,6 +160,19 @@ class SettingsController extends Controller
         return response()->json(['data' => $this->payload($tenant->fresh())]);
     }
 
+    public function launchDomain(): JsonResponse
+    {
+        $tenant = $this->tenant();
+        $this->authorize('update', $tenant);
+        $tenant = $this->domainLaunch->launch($tenant);
+        TenantCache::bump($tenant->id);
+
+        return response()->json([
+            'data' => $this->payload($tenant),
+            'message' => 'Custom domain is live.',
+        ]);
+    }
+
     public function completeOnboarding(): JsonResponse
     {
         $tenant = $this->tenant();
@@ -165,8 +206,19 @@ class SettingsController extends Controller
             'about_text' => $tenant->settings['about_text'] ?? null,
             'facebook' => $tenant->settings['facebook'] ?? null,
             'instagram' => $tenant->settings['instagram'] ?? null,
+            'heading_font' => Typography::heading($tenant->settings),
+            'body_font' => Typography::body($tenant->settings),
+            'available_fonts' => Typography::catalog(),
+            'enabled_property_type_ids' => array_values(array_map('intval', $tenant->settings['enabled_property_type_ids'] ?? [])),
+            'property_types' => PropertyType::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'category']),
             'onboarding_completed_at' => $tenant->onboarding_completed_at,
             'custom_domain_allowed' => $this->planLimits->customDomainAllowed($tenant),
+            'sms_alerts_enabled' => (bool) ($tenant->settings['sms_alerts_enabled'] ?? true),
+            'whatsapp_lead_notice' => (bool) ($tenant->settings['whatsapp_lead_notice'] ?? true),
+            'google_analytics_id' => $tenant->settings['google_analytics_id'] ?? null,
+            'google_site_verification' => $tenant->settings['google_site_verification'] ?? null,
+            'public_site_url' => $this->canonicalUrl->base($tenant),
+            'embed_script' => '<script src="'.$this->canonicalUrl->absolute($tenant, '/embed/calculator.js').'" async></script>',
         ];
     }
 }

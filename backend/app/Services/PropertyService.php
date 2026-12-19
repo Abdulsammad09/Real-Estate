@@ -7,7 +7,9 @@ use App\Models\PropertyCounter;
 use App\Models\PropertyType;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\PropertyPriceHistory;
 use App\Support\AreaConverter;
+use App\Support\PropertyDocuments;
 use App\Support\Slug;
 use App\Support\TenantCache;
 use App\Support\TenantContext;
@@ -19,6 +21,8 @@ class PropertyService
     public function __construct(
         private TenantContext $tenantContext,
         private PlanLimitService $planLimits,
+        private SavedSearchService $savedSearches,
+        private AuditLogger $audit,
     ) {}
 
     public function create(User $user, array $data): Property
@@ -30,22 +34,32 @@ class PropertyService
             $this->assertCanPublish($tenant, null);
         }
 
-        return DB::transaction(function () use ($user, $data, $tenant, $status) {
+        $property = DB::transaction(function () use ($user, $data, $tenant, $status) {
             $property = new Property($this->attributes($user, $data, $status));
             $property->tenant_id = $tenant->id;
             $property->reference_code = $this->nextReference($tenant->id);
             $property->slug = $this->uniqueSlug($tenant->id, $data['title']);
             $property->save();
             $this->syncAmenities($property, $data['amenity_ids'] ?? []);
+            $this->recordPrice($property, $user, $property->price);
+            $this->audit->record($user, $tenant->id, 'property.created', 'property', $property->id, 'Created '.$property->title);
             TenantCache::bump($tenant->id);
 
             return $property->fresh($this->relations());
         });
+
+        if ($property->status === Property::STATUS_PUBLISHED) {
+            $this->audit->record($user, $tenant->id, 'property.published', 'property', $property->id, 'Published '.$property->title);
+            $this->savedSearches->notifyFor($property);
+        }
+
+        return $property;
     }
 
     public function update(Property $property, User $user, array $data): Property
     {
         return DB::transaction(function () use ($property, $user, $data) {
+            $previousPrice = $property->price;
             $property->fill($this->attributes($user, $data, $property->status, $property));
             if (isset($data['title']) && $data['title'] !== $property->getOriginal('title')) {
                 $property->slug = $this->uniqueSlug($property->tenant_id, $data['title'], $property->id);
@@ -56,13 +70,21 @@ class PropertyService
                 $this->syncAmenities($property, $data['amenity_ids'] ?? []);
             }
 
+            if ($property->price !== null && (int) $property->price !== (int) $previousPrice) {
+                if ($previousPrice !== null && ! $property->priceHistories()->exists()) {
+                    $this->recordPrice($property, $user, $previousPrice);
+                }
+                $this->recordPrice($property, $user, $property->price);
+            }
+
+            $this->audit->record($user, $property->tenant_id, 'property.updated', 'property', $property->id, 'Updated '.$property->title);
             TenantCache::bump($property->tenant_id);
 
             return $property->fresh($this->relations());
         });
     }
 
-    public function changeStatus(Property $property, string $status): Property
+    public function changeStatus(Property $property, string $status, array $commission = []): Property
     {
         $this->assertStatusAllowed($property, $status);
 
@@ -74,20 +96,43 @@ class PropertyService
             $this->assertCanPublish($this->tenant(), $property);
         }
 
+        $wasPublished = $property->status === Property::STATUS_PUBLISHED;
         $property->status = $status;
         if ($status === Property::STATUS_PUBLISHED && $property->published_at === null) {
             $property->published_at = now();
         }
+        if (in_array($status, [Property::STATUS_SOLD, Property::STATUS_RENTED], true)) {
+            if (array_key_exists('commission_amount', $commission)) {
+                $property->commission_amount = $commission['commission_amount'];
+            }
+            if (array_key_exists('commission_note', $commission)) {
+                $property->commission_note = $commission['commission_note'];
+            }
+        }
         $property->save();
+        $action = match ($status) {
+            Property::STATUS_PUBLISHED => 'property.published',
+            Property::STATUS_SOLD => 'property.sold',
+            Property::STATUS_RENTED => 'property.rented',
+            Property::STATUS_ARCHIVED => 'property.archived',
+            default => 'property.status',
+        };
+        $this->audit->record(auth()->user(), $property->tenant_id, $action, 'property', $property->id, ucfirst($status).' '.$property->title);
         TenantCache::bump($property->tenant_id);
 
-        return $property->fresh($this->relations());
+        $property = $property->fresh($this->relations());
+        if ($status === Property::STATUS_PUBLISHED && ! $wasPublished) {
+            $this->savedSearches->notifyFor($property);
+        }
+
+        return $property;
     }
 
     public function toggleFeatured(Property $property): Property
     {
         $property->is_featured = ! $property->is_featured;
         $property->save();
+        $this->audit->record(auth()->user(), $property->tenant_id, 'property.featured', 'property', $property->id, ($property->is_featured ? 'Featured ' : 'Unfeatured ').$property->title);
         TenantCache::bump($property->tenant_id);
 
         return $property->fresh($this->relations());
@@ -119,7 +164,42 @@ class PropertyService
         $property->slug = $property->slug.'-deleted-'.$property->id;
         $property->save();
         $property->delete();
+        $this->audit->record(auth()->user(), $property->tenant_id, 'property.deleted', 'property', $property->id, 'Deleted '.$property->title);
         TenantCache::bump($property->tenant_id);
+    }
+
+    public function duplicates(array $data, ?int $ignoreId = null): array
+    {
+        $address = trim((string) ($data['address'] ?? ''));
+        if ($address === '' || ! isset($data['price'], $data['area_value'], $data['area_unit'])) {
+            return [];
+        }
+
+        return Property::query()
+            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+            ->whereRaw('LOWER(address) = ?', [strtolower($address)])
+            ->where('area_value', $data['area_value'])
+            ->where('area_unit', $data['area_unit'])
+            ->where('price', $data['price'])
+            ->orderBy('id')
+            ->get(['id', 'title', 'reference_code', 'status'])
+            ->all();
+    }
+
+    private function recordPrice(Property $property, ?User $user, mixed $price): void
+    {
+        if ($price === null) {
+            return;
+        }
+
+        $history = new PropertyPriceHistory([
+            'property_id' => $property->id,
+            'price' => (int) $price,
+            'changed_by' => $user?->id,
+            'recorded_at' => now(),
+        ]);
+        $history->tenant_id = $property->tenant_id;
+        $history->save();
     }
 
     public function relations(): array
@@ -132,6 +212,9 @@ class PropertyService
         $typeId = $data['property_type_id'] ?? $existing?->property_type_id;
         $type = $typeId ? PropertyType::query()->find($typeId) : null;
         $plot = $type?->category === 'plot';
+        if ($typeId) {
+            $this->assertTypeEnabled((int) $typeId);
+        }
 
         $areaValue = array_key_exists('area_value', $data) ? $data['area_value'] : $existing?->area_value;
         $areaUnit = array_key_exists('area_unit', $data) ? $data['area_unit'] : $existing?->area_unit;
@@ -159,11 +242,24 @@ class PropertyService
             'bedrooms' => $plot ? null : (array_key_exists('bedrooms', $data) ? $data['bedrooms'] : $existing?->bedrooms),
             'bathrooms' => $plot ? null : (array_key_exists('bathrooms', $data) ? $data['bathrooms'] : $existing?->bathrooms),
             'floors' => $plot ? null : (array_key_exists('floors', $data) ? $data['floors'] : $existing?->floors),
+            'floor_number' => $plot ? null : (array_key_exists('floor_number', $data) ? $data['floor_number'] : $existing?->floor_number),
+            'plot_length' => $plot ? (array_key_exists('plot_length', $data) ? $data['plot_length'] : $existing?->plot_length) : null,
+            'plot_width' => $plot ? (array_key_exists('plot_width', $data) ? $data['plot_width'] : $existing?->plot_width) : null,
+            'is_corner_plot' => $plot ? (array_key_exists('is_corner_plot', $data) ? (bool) $data['is_corner_plot'] : $existing?->is_corner_plot) : null,
+            'has_boundary_wall' => $plot ? (array_key_exists('has_boundary_wall', $data) ? (bool) $data['has_boundary_wall'] : $existing?->has_boundary_wall) : null,
             'year_built' => array_key_exists('year_built', $data) ? $data['year_built'] : $existing?->year_built,
             'furnished' => $plot ? null : (array_key_exists('furnished', $data) ? $data['furnished'] : $existing?->furnished),
             'possession' => array_key_exists('possession', $data) ? $data['possession'] : $existing?->possession,
             'status' => $status,
             'is_featured' => $data['is_featured'] ?? $existing?->is_featured ?? false,
+            'featured_starts_at' => array_key_exists('featured_starts_at', $data) ? $data['featured_starts_at'] : $existing?->featured_starts_at,
+            'featured_ends_at' => array_key_exists('featured_ends_at', $data) ? $data['featured_ends_at'] : $existing?->featured_ends_at,
+            'down_payment' => array_key_exists('down_payment', $data) ? $data['down_payment'] : $existing?->down_payment,
+            'installment_amount' => array_key_exists('installment_amount', $data) ? $data['installment_amount'] : $existing?->installment_amount,
+            'installment_count' => array_key_exists('installment_count', $data) ? $data['installment_count'] : $existing?->installment_count,
+            'commission_amount' => array_key_exists('commission_amount', $data) ? $data['commission_amount'] : $existing?->commission_amount,
+            'commission_note' => array_key_exists('commission_note', $data) ? $data['commission_note'] : $existing?->commission_note,
+            'documents' => array_key_exists('documents', $data) ? PropertyDocuments::normalize($data['documents']) : ($existing?->documents ?? PropertyDocuments::normalize(null)),
             'agent_id' => $agentId,
             'video_url' => array_key_exists('video_url', $data) ? $data['video_url'] : $existing?->video_url,
         ];
@@ -182,6 +278,20 @@ class PropertyService
             $sync[$amenityId] = ['tenant_id' => $property->tenant_id];
         }
         $property->amenities()->sync($sync);
+    }
+
+    private function assertTypeEnabled(int $typeId): void
+    {
+        $enabled = $this->tenant()->settings['enabled_property_type_ids'] ?? [];
+        if (! is_array($enabled) || $enabled === []) {
+            return;
+        }
+
+        if (! in_array($typeId, array_map('intval', $enabled), true)) {
+            throw ValidationException::withMessages([
+                'property_type_id' => ['This property type is not enabled for this agency.'],
+            ]);
+        }
     }
 
     private function nextReference(int $tenantId): string

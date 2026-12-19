@@ -5,6 +5,7 @@ namespace App\Http\Requests\Panel;
 use App\Models\Area;
 use App\Models\PropertyType;
 use App\Models\User;
+use App\Rules\YoutubeUrl;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -14,6 +15,16 @@ class StorePropertyRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'latitude.required_with' => 'Enter the latitude and longitude together.',
+            'longitude.required_with' => 'Enter the latitude and longitude together.',
+            'latitude.between' => 'Latitude must be between -90 and 90.',
+            'longitude.between' => 'Longitude must be between -180 and 180.',
+        ];
     }
 
     public function rules(): array
@@ -28,8 +39,8 @@ class StorePropertyRequest extends FormRequest
             'city_id' => [$publishing ? 'required' : 'nullable', 'exists:cities,id'],
             'area_id' => [$publishing ? 'required' : 'nullable', 'exists:areas,id'],
             'address' => ['nullable', 'string', 'max:255'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'price' => [$publishing ? 'required' : 'nullable', 'integer', 'min:0'],
             'price_negotiable' => ['sometimes', 'boolean'],
             'area_value' => [$publishing ? 'required' : 'nullable', 'numeric', 'min:0'],
@@ -37,6 +48,11 @@ class StorePropertyRequest extends FormRequest
             'bedrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
             'bathrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
             'floors' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'floor_number' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'plot_length' => ['nullable', 'numeric', 'min:0', 'max:10000'],
+            'plot_width' => ['nullable', 'numeric', 'min:0', 'max:10000'],
+            'is_corner_plot' => ['sometimes', 'boolean'],
+            'has_boundary_wall' => ['sometimes', 'boolean'],
             'year_built' => ['nullable', 'integer', 'min:1800', 'max:2100'],
             'furnished' => ['nullable', Rule::in(['none', 'semi', 'full'])],
             'possession' => ['nullable', Rule::in(['ready', 'under_construction'])],
@@ -45,7 +61,20 @@ class StorePropertyRequest extends FormRequest
             'agent_id' => ['nullable', 'integer', 'exists:users,id'],
             'amenity_ids' => ['sometimes', 'array'],
             'amenity_ids.*' => ['integer', 'exists:amenities,id'],
-            'video_url' => ['nullable', 'url', 'max:255'],
+            'video_url' => ['nullable', 'url', 'max:255', new YoutubeUrl],
+            'featured_starts_at' => ['nullable', 'date'],
+            'featured_ends_at' => ['nullable', 'date', 'after_or_equal:featured_starts_at'],
+            'down_payment' => ['nullable', 'integer', 'min:0'],
+            'installment_amount' => ['nullable', 'integer', 'min:0'],
+            'installment_count' => ['nullable', 'integer', 'min:1', 'max:360'],
+            'commission_amount' => ['nullable', 'integer', 'min:0'],
+            'commission_note' => ['nullable', 'string', 'max:255'],
+            'documents' => ['nullable', 'array'],
+            'documents.allotment' => ['sometimes', 'boolean'],
+            'documents.transfer' => ['sometimes', 'boolean'],
+            'documents.registry' => ['sometimes', 'boolean'],
+            'documents.possession_letter' => ['sometimes', 'boolean'],
+            'documents.noc' => ['sometimes', 'boolean'],
         ];
     }
 

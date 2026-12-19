@@ -32,6 +32,23 @@ class AuthTest extends TestCase
             ->assertJsonStructure(['token']);
     }
 
+    public function test_super_admin_logs_in_on_the_main_domain(): void
+    {
+        $admin = User::factory()->superAdmin()->create([
+            'email' => 'admin@example.com',
+        ]);
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => 'admin@example.com',
+            'password' => 'password',
+        ], [
+            'X-Tenant-Host' => 'localhost',
+        ])
+            ->assertOk()
+            ->assertJsonPath('user.id', $admin->id)
+            ->assertJsonPath('user.role', 'super_admin');
+    }
+
     public function test_agency_user_logs_in_only_on_their_tenant_host(): void
     {
         $tenant = Tenant::factory()->create(['subdomain' => 'alpha', 'slug' => 'alpha']);
@@ -48,6 +65,25 @@ class AuthTest extends TestCase
         ])
             ->assertOk()
             ->assertJsonPath('user.id', $owner->id);
+    }
+
+    public function test_agency_user_logs_in_on_the_shared_main_domain(): void
+    {
+        $tenant = Tenant::factory()->create(['subdomain' => 'alpha', 'slug' => 'alpha']);
+        $owner = User::factory()->agencyOwner()->create([
+            'tenant_id' => $tenant->id,
+            'email' => 'owner@alpha.test',
+        ]);
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => 'owner@alpha.test',
+            'password' => 'password',
+        ], [
+            'X-Tenant-Host' => 'localhost',
+        ])
+            ->assertOk()
+            ->assertJsonPath('user.id', $owner->id)
+            ->assertJsonPath('user.tenant_id', $tenant->id);
     }
 
     public function test_tenant_a_user_cannot_log_in_on_tenant_b(): void

@@ -145,8 +145,9 @@ class PermissionTest extends TestCase
     public function test_super_admin_stays_on_admin_routes(): void
     {
         [$tenant, $owner] = $this->agency();
+        $agent = $this->agent($tenant);
         $admin = User::factory()->superAdmin()->create();
-        $this->createProperty($tenant, $owner);
+        $this->createProperty($tenant, $owner, ['agent_id' => $agent->id]);
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/admin/dashboard')
@@ -154,15 +155,21 @@ class PermissionTest extends TestCase
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/panel/properties', $this->host($tenant))
-            ->assertForbidden();
+            ->assertOk();
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/panel/settings', $this->host($tenant))
-            ->assertForbidden();
+            ->assertOk();
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/panel/team', $this->host($tenant))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertJsonFragment(['id' => $agent->id, 'email' => $agent->email]);
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/panel/agents', $this->host($tenant))
+            ->assertOk()
+            ->assertJsonFragment(['id' => $agent->id]);
 
         $this->actingAs($owner, 'sanctum')
             ->getJson('/api/v1/admin/dashboard')
